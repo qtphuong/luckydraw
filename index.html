@@ -340,7 +340,7 @@
                     <!-- Khung trưng bày ảnh giải thưởng -->
                     <div class="prize-showcase-box w-full max-w-sm aspect-[4/3] rounded-2xl p-4 flex items-center justify-center overflow-hidden relative group">
                         <div class="absolute inset-2 border border-[#D4AF37]/30 rounded-xl pointer-events-none z-10"></div>
-                        <img id="stagePrizeImage" src="" alt="Giải thưởng" class="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105">
+                        <img id="stagePrizeImage" src="" onerror="this.onerror=null; if(typeof window.createLuxuryPrizeSvg === 'function') this.src=window.createLuxuryPrizeSvg('lucky');" alt="Giải thưởng" class="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105">
                         
                         <!-- Lớp phủ khi hạng giải đã trao đủ -->
                         <div id="prizeCompletedOverlay" class="hidden absolute inset-0 bg-[#090707]/88 backdrop-blur-sm flex flex-col items-center justify-center text-center p-5 z-20">
@@ -860,7 +860,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, deleteDoc, collection, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // =========================================================================
         // 0. NGHỆ THUẬT HÌNH NỀN HÀO HÙNG & ĐỒNG ĐỘI (HEROIC UNITY BACKDROPS)
@@ -1084,6 +1084,7 @@
             </svg>`;
             return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
         }
+        window.createLuxuryPrizeSvg = createLuxuryPrizeSvg;
 
         function formatEmployeeCode6(rawCode, fallbackNum = 1) {
             let cleaned = (rawCode || '').toString().trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -1192,14 +1193,31 @@
                 const applyMediaToState = () => {
                     if (mediaAssetsCache.companyLogo) {
                         appState.settings.companyLogo = mediaAssetsCache.companyLogo;
+                    } else if (appState.settings.companyLogo === "__MEDIA_REF__") {
+                        appState.settings.companyLogo = "";
                     }
+
                     if (mediaAssetsCache.customBgImage) {
                         appState.settings.customBgImage = mediaAssetsCache.customBgImage;
+                    } else if (appState.settings.customBgImage === "__MEDIA_REF__") {
+                        appState.settings.customBgImage = "";
                     }
+
                     if (mediaAssetsCache.prizeImages && Array.isArray(appState.prizes)) {
                         appState.prizes.forEach(p => {
                             if (mediaAssetsCache.prizeImages[p.id]) {
                                 p.image = mediaAssetsCache.prizeImages[p.id];
+                            } else if (!p.image || p.image === "__MEDIA_REF__") {
+                                const tierMap = {
+                                    prize_special: 'special',
+                                    prize_1: 'first',
+                                    prize_2: 'second',
+                                    prize_3: 'third',
+                                    prize_consolation: 'consolation',
+                                    prize_gratitude: 'gratitude',
+                                    prize_lucky: 'lucky'
+                                };
+                                p.image = createLuxuryPrizeSvg(tierMap[p.id] || 'lucky');
                             }
                         });
                     }
@@ -1228,6 +1246,8 @@
                     if (!document.getElementById('honorModal').classList.contains('hidden')) {
                         renderHonorList();
                     }
+                }, (mediaErr) => {
+                    console.warn("Đang tải ảnh từ bộ nhớ dự phòng:", mediaErr);
                 });
 
                 onSnapshot(cloudDocRef, (snapshot) => {
@@ -1494,7 +1514,7 @@
             const bgEl = document.getElementById('heroicStageBg');
             if (!bgEl) return;
             const preset = appState.settings.bgPreset || 'unity_sunrise';
-            if (preset === 'custom' && appState.settings.customBgImage) {
+            if (preset === 'custom' && appState.settings.customBgImage && appState.settings.customBgImage !== "__MEDIA_REF__") {
                 bgEl.style.backgroundImage = `url("${appState.settings.customBgImage}")`;
             } else {
                 bgEl.style.backgroundImage = `url("${createHeroicBackgroundSvg(preset === 'custom' ? 'unity_sunrise' : preset)}")`;
@@ -1511,7 +1531,7 @@
             // Cập nhật Logo Công Ty hoặc Vương miện mặc định
             const logoImg = document.getElementById('headerCompanyLogoImg');
             const crownIcon = document.getElementById('defaultCrownIcon');
-            if (appState.settings.companyLogo) {
+            if (appState.settings.companyLogo && appState.settings.companyLogo !== "__MEDIA_REF__") {
                 logoImg.src = appState.settings.companyLogo;
                 logoImg.classList.remove('hidden');
                 crownIcon.classList.add('hidden');
@@ -1564,7 +1584,10 @@
                 const total = Number(currentPrize.quantity);
                 const remain = Math.max(0, total - drawn);
 
-                document.getElementById('stagePrizeImage').src = currentPrize.image || createLuxuryPrizeSvg('third');
+                const validPrizeImg = (currentPrize.image && currentPrize.image !== "__MEDIA_REF__")
+                    ? currentPrize.image
+                    : createLuxuryPrizeSvg('lucky');
+                document.getElementById('stagePrizeImage').src = validPrizeImg;
                 document.getElementById('stagePrizeName').textContent = currentPrize.name;
                 document.getElementById('stagePrizeReward').textContent = currentPrize.reward;
                 document.getElementById('stagePrizeDrawnCount').textContent = `${drawn}/${total}`;
@@ -2593,6 +2616,7 @@
 
         // Gắn các hàm ra phạm vi toàn cục (window) để các sự kiện onclick trong HTML gọi trực tiếp
         Object.assign(window, {
+            createLuxuryPrizeSvg,
             toggleFullscreen,
             toggleSound,
             openHonorModal,
@@ -2631,6 +2655,8 @@
         });
 
         window.addEventListener('DOMContentLoaded', () => {
+            activePrizeId = autoSelectInitialPrize();
+            renderStage();
             initGoldenDustCanvas();
             initCloudSync();
         });
