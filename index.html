@@ -162,22 +162,20 @@
         }
         /* Cấu hình hiển thị sắc nét cho 6 ô ký tự ở mọi trạng thái */
         .code-char-box {
-            background-color: #1F0B10 !important;
-            background-image: linear-gradient(180deg, #34131B 0%, #16070B 100%) !important;
-            color: #FFF3B0 !important;
-            -webkit-text-fill-color: #FFF3B0 !important;
+            background: #240D13 !important;
+            color: #FFF8D6 !important;
+            -webkit-text-fill-color: #FFF8D6 !important;
             border: 2px solid #D4AF37 !important;
             text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95) !important;
         }
         /* Trạng thái ô ký tự đã chốt dừng (Nền vàng kim rực sáng + Chữ đen đậm tương phản tối đa) */
         .code-char-locked {
-            background-color: #F3D179 !important;
-            background-image: linear-gradient(180deg, #FFF8D6 0%, #F3D179 48%, #C99726 100%) !important;
+            background: #F3D179 !important;
             color: #140804 !important;
             -webkit-text-fill-color: #140804 !important;
             border: 2.5px solid #FFFFFF !important;
             box-shadow: 0 0 30px rgba(249, 229, 150, 0.95), inset 0 2px 4px rgba(255, 255, 255, 0.9) !important;
-            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+            text-shadow: none !important;
             transform: scale(1.06);
             transition: all 0.2s ease;
         }
@@ -1412,6 +1410,10 @@
             charBoxes.forEach(box => {
                 box.textContent = "★";
                 box.classList.remove('rolling-text', 'code-char-locked');
+                box.style.background = '#240D13';
+                box.style.color = '#FFF8D6';
+                box.style.webkitTextFillColor = '#FFF8D6';
+                box.style.borderColor = '#D4AF37';
             });
             if (nameDisplay) {
                 nameDisplay.classList.add('hidden');
@@ -1584,6 +1586,10 @@
             charBoxes.forEach(box => {
                 box.classList.remove('code-char-locked');
                 box.classList.add('rolling-text');
+                box.style.background = '#240D13';
+                box.style.color = '#FFF8D6';
+                box.style.webkitTextFillColor = '#FFF8D6';
+                box.style.borderColor = '#D4AF37';
             });
 
             const charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -1606,6 +1612,10 @@
                             box.textContent = targetCode6[i];
                             box.classList.remove('rolling-text');
                             box.classList.add('code-char-locked');
+                            box.style.background = 'linear-gradient(180deg, #FFF8D6 0%, #F3D179 50%, #C99726 100%)';
+                            box.style.color = '#140804';
+                            box.style.webkitTextFillColor = '#140804';
+                            box.style.borderColor = '#FFFFFF';
                             playCrystalTick(0.15); // Tiếng chuông chốt từng ký tự
                         }
                     } else {
@@ -2241,7 +2251,7 @@
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    const maxDim = 600;
+                    const maxDim = 360;
                     let w = img.width;
                     let h = img.height;
                     if (w > maxDim || h > maxDim) {
@@ -2256,7 +2266,7 @@
                     canvas.width = w;
                     canvas.height = h;
                     canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                    updatePrizeField(prizeId, 'image', canvas.toDataURL('image/png'));
+                    updatePrizeField(prizeId, 'image', canvas.toDataURL('image/webp', 0.8));
                     showToast("Đã cập nhật ảnh giải thưởng!", "success");
                 };
                 img.src = e.target.result;
@@ -2264,30 +2274,45 @@
             reader.readAsDataURL(file);
         }
 
-        function updateBackgroundPresetUI() {
-            const currentPreset = appState.settings.bgPreset || 'unity_sunrise';
-            ['unity_sunrise', 'torch_brotherhood', 'royal_velvet'].forEach(key => {
-                const card = document.getElementById(`bgPreset-${key}`);
-                if (!card) return;
-                if (currentPreset === key) {
-                    card.classList.add('border-[#D4AF37]', 'shadow-[0_0_15px_rgba(212,175,55,0.35)]');
-                    card.classList.remove('border-[#D4AF37]/25');
-                } else {
-                    card.classList.remove('border-[#D4AF37]', 'shadow-[0_0_15px_rgba(212,175,55,0.35)]');
-                    card.classList.add('border-[#D4AF37]/25');
-                }
+        function addNewPrizeItem() {
+            const nextOrder = appState.prizes.length > 0 ? Math.max(...appState.prizes.map(p => Number(p.order))) + 1 : 1;
+            appState.prizes.push({
+                id: "prize_" + Date.now(),
+                name: "GIẢI THƯỞNG MỚI",
+                reward: "Quà Tặng Giá Trị",
+                quantity: 1,
+                order: nextOrder,
+                image: createLuxuryPrizeSvg('lucky')
             });
+            saveState();
+            renderAdminPrizes();
+            renderStage();
+            showToast("Đã thêm hạng giải mới!", "success");
+        }
 
-            const statusEl = document.getElementById('customBgStatus');
-            if (statusEl) {
-                if (currentPreset === 'custom' && appState.settings.customBgImage) {
-                    statusEl.textContent = "✦ Đang sử dụng ảnh nền tùy chỉnh của sự kiện";
-                    statusEl.className = "text-xs text-[#F9E596] font-semibold";
-                } else {
-                    statusEl.textContent = "Đang sử dụng mẫu nền nghệ thuật mặc định";
-                    statusEl.className = "text-xs text-[#B8A98E]";
-                }
+        function deletePrizeItem(prizeId) {
+            if (appState.prizes.length <= 1) {
+                showToast("Chương trình cần giữ lại ít nhất 1 hạng giải!", "warning");
+                return;
             }
+            appState.prizes = appState.prizes.filter(p => p.id !== prizeId);
+            if (activePrizeId === prizeId) {
+                activePrizeId = autoSelectInitialPrize();
+            }
+            saveState();
+            renderAdminPrizes();
+            renderStage();
+        }
+
+        function saveGeneralSettings() {
+            appState.settings.eventTitle = document.getElementById('settingEventTitle').value.trim() || "GALA DINNER & ROYAL LUCKY DRAW";
+            appState.settings.eventSubtitle = document.getElementById('settingEventSubtitle').value.trim();
+            appState.settings.brandTitle = document.getElementById('settingBrandTitle').value.trim() || "ROYAL GALA NIGHT";
+            appState.settings.brandSubtitle = document.getElementById('settingBrandSubtitle').value.trim() || "Đêm Tiệc Tri Ân & Vinh Danh";
+            appState.settings.allowDuplicateWin = document.getElementById('settingAllowDuplicateWin').checked;
+            saveState();
+            renderStage();
+            showToast("Đã lưu toàn bộ thiết lập chữ & thương hiệu!", "success");
         }
 
         function selectPresetBackground(presetKey) {
@@ -2295,19 +2320,18 @@
             saveState();
             applyStageBackground();
             updateBackgroundPresetUI();
-            showToast("Đã cập nhật hình nền sân khấu!", "success");
+            showToast("Đã đổi hình nền sân khấu!", "success");
         }
 
         function handleCustomBackgroundUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = function(e) {
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    const maxDim = 1600;
+                    const maxDim = 1280;
                     let w = img.width;
                     let h = img.height;
                     if (w > maxDim || h > maxDim) {
@@ -2323,7 +2347,7 @@
                     canvas.height = h;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, w, h);
-                    appState.settings.customBgImage = canvas.toDataURL('image/jpeg', 0.82);
+                    appState.settings.customBgImage = canvas.toDataURL('image/jpeg', 0.65);
                     appState.settings.bgPreset = 'custom';
                     saveState();
                     applyStageBackground();
@@ -2335,99 +2359,39 @@
             reader.readAsDataURL(file);
         }
 
-        function addNewPrizeItem() {
-            const maxOrder = appState.prizes.reduce((max, p) => Math.max(max, Number(p.order)), 0);
-            appState.prizes.push({
-                id: "prize_" + Date.now(),
-                name: "GIẢI KHUYẾN KHÍCH",
-                reward: "1.000.000 VNĐ",
-                quantity: 1,
-                order: maxOrder + 1,
-                image: createLuxuryPrizeSvg('third')
+        function updateBackgroundPresetUI() {
+            const current = appState.settings.bgPreset || 'unity_sunrise';
+            ['unity_sunrise', 'torch_brotherhood', 'royal_velvet'].forEach(key => {
+                const card = document.getElementById(`bgPreset-${key}`);
+                if (!card) return;
+                if (current === key) {
+                    card.classList.add('border-[#D4AF37]', 'shadow-[0_0_20px_rgba(212,175,55,0.3)]');
+                    card.classList.remove('border-[#D4AF37]/25');
+                } else {
+                    card.classList.remove('border-[#D4AF37]', 'shadow-[0_0_20px_rgba(212,175,55,0.3)]');
+                    card.classList.add('border-[#D4AF37]/25');
+                }
             });
-            saveState();
-            renderAdminPrizes();
-            renderStage();
-            showToast("Đã thêm hạng giải mới!", "success");
-        }
-
-        function deletePrizeItem(prizeId) {
-            if (appState.prizes.length <= 1) {
-                showToast("Phải giữ lại ít nhất 1 hạng giải!", "warning");
-                return;
+            const statusEl = document.getElementById('customBgStatus');
+            if (statusEl) {
+                statusEl.textContent = current === 'custom'
+                    ? "Đang sử dụng ảnh nền riêng của sự kiện"
+                    : "Đang sử dụng mẫu nền nghệ thuật mặc định";
             }
-            appState.prizes = appState.prizes.filter(p => p.id !== prizeId);
-            if (activePrizeId === prizeId) {
-                activePrizeId = autoSelectInitialPrize();
-            }
-            saveState();
-            renderAdminPrizes();
-            renderStage();
-        }
-
-        function saveGeneralSettings() {
-            appState.settings.brandTitle = document.getElementById('settingBrandTitle').value.trim() || "ROYAL GALA NIGHT";
-            appState.settings.brandSubtitle = document.getElementById('settingBrandSubtitle').value.trim();
-            appState.settings.eventTitle = document.getElementById('settingEventTitle').value.trim() || "GALA DINNER & ROYAL LUCKY DRAW";
-            appState.settings.eventSubtitle = document.getElementById('settingEventSubtitle').value.trim();
-            appState.settings.allowDuplicateWin = document.getElementById('settingAllowDuplicateWin').checked;
-            saveState();
-            renderStage();
-            showToast("Đã lưu thiết lập chữ & thương hiệu Gala!", "success");
-        }
-
-        function resetDrawHistoryOnly() {
-            showConfirmDialog(
-                "Xóa lịch sử trúng thưởng?",
-                "Toàn bộ danh sách vinh danh sẽ được xóa và khôi phục trạng thái chưa quay cho tất cả khách mời. Cơ cấu giải và danh sách tên vẫn giữ nguyên.",
-                () => {
-                    appState.winners = [];
-                    appState.participants.forEach(p => p.status = 'eligible');
-                    turnState = 'IDLE';
-                    currentCandidate = null;
-                    activePrizeId = autoSelectInitialPrize();
-                    saveState();
-                    resetSlotDisplayToReady();
-                    renderAdminParticipants();
-                    if (!document.getElementById('honorModal').classList.contains('hidden')) {
-                        renderHonorList();
-                    }
-                    renderStage();
-                    showToast("Đã làm mới lịch sử quay thưởng về ban đầu!", "success");
-                }
-            );
-        }
-
-        function factoryResetAll() {
-            showConfirmDialog(
-                "Khôi phục mặc định ban đầu?",
-                "Hành động này sẽ đưa toàn bộ cơ cấu giải thưởng và danh sách khách mời về dữ liệu mẫu ban đầu.",
-                () => {
-                    appState = getDefaultState();
-                    turnState = 'IDLE';
-                    currentCandidate = null;
-                    activePrizeId = autoSelectInitialPrize();
-                    saveState();
-                    resetSlotDisplayToReady();
-                    openAuthenticatedAdminModal();
-                    renderStage();
-                    showToast("Đã khôi phục dữ liệu mặc định!", "success");
-                }
-            );
         }
 
         function exportBackupJSON() {
-            const dataStr = JSON.stringify(appState, null, 2);
-            const blob = new Blob([dataStr], { type: "application/json" });
+            const jsonStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([jsonStr], { type: "application/json" });
             const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = `Backup_Gala_LuckyDraw_${new Date().toISOString().slice(0, 10)}.json`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Gala_LuckyDraw_Backup_${new Date().toISOString().slice(0,10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast("Đã tải file sao lưu dữ liệu (.json) về máy!", "success");
+            showToast("Đã tải file sao lưu dự phòng (.json) về máy!", "success");
         }
 
         function importBackupJSON(event) {
@@ -2439,37 +2403,83 @@
                     const imported = JSON.parse(e.target.result);
                     if (imported && Array.isArray(imported.prizes) && Array.isArray(imported.participants)) {
                         appState = imported;
+                        activePrizeId = autoSelectInitialPrize();
                         turnState = 'IDLE';
                         currentCandidate = null;
-                        activePrizeId = autoSelectInitialPrize();
                         saveState();
                         resetSlotDisplayToReady();
-                        openAuthenticatedAdminModal();
                         renderStage();
-                        showToast("Đã khôi phục dữ liệu từ file dự phòng thành công!", "success");
+                        renderAdminParticipants();
+                        renderAdminPrizes();
+                        showToast("Đã khôi phục toàn bộ dữ liệu từ file dự phòng!", "success");
                     } else {
-                        showToast("File sao lưu không đúng định dạng!", "error");
+                        showToast("File dự phòng không đúng định dạng!", "error");
                     }
                 } catch (err) {
-                    showToast("Lỗi đọc file sao lưu JSON!", "error");
+                    showToast("Không thể đọc file dự phòng!", "error");
                 }
             };
             reader.readAsText(file);
         }
 
+        function resetDrawHistoryOnly() {
+            showConfirmModal(
+                "Reset Kết Quả Đã Quay",
+                "Toàn bộ danh sách trúng giải hiện tại sẽ được xóa sạch và tất cả khách mời sẽ trở lại trạng thái hợp lệ để quay lại từ đầu. Bạn có chắc chắn không?",
+                () => {
+                    appState.winners = [];
+                    appState.participants.forEach(p => {
+                        p.status = 'eligible';
+                    });
+                    activePrizeId = autoSelectInitialPrize();
+                    turnState = 'IDLE';
+                    currentCandidate = null;
+                    saveState();
+                    resetSlotDisplayToReady();
+                    renderStage();
+                    renderAdminParticipants();
+                    if (!document.getElementById('honorModal').classList.contains('hidden')) {
+                        renderHonorList();
+                    }
+                    showToast("Đã reset toàn bộ lịch sử trúng giải!", "success");
+                }
+            );
+        }
+
+        function factoryResetAll() {
+            showConfirmModal(
+                "Khôi Phục Mặc Định Ban Đầu",
+                "CẢNH BÁO: Toàn bộ danh sách khách mời, cơ cấu giải thưởng, logo, hình nền và lịch sử quay sẽ bị xóa về mặc định ban đầu. Bạn có chắc chắn muốn tiếp tục?",
+                () => {
+                    appState = getDefaultState();
+                    activePrizeId = autoSelectInitialPrize();
+                    turnState = 'IDLE';
+                    currentCandidate = null;
+                    saveState();
+                    resetSlotDisplayToReady();
+                    renderStage();
+                    openAuthenticatedAdminModal();
+                    showToast("Đã khôi phục toàn bộ hệ thống về mặc định!", "success");
+                }
+            );
+        }
+
         // =========================================================================
-        // 8. TOAST & DIALOG XÁC NHẬN
+        // 8. TIỆN ÍCH THÔNG BÁO (TOAST & CONFIRM DIALOG) & HIỆU ỨNG BỤI VÀNG
         // =========================================================================
-        function showToast(message, type = 'info') {
+        function showToast(message, type = "info") {
             const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
+            if (!container) return;
+
             const styles = {
-                success: 'bg-[#18291B] border-[#D4AF37] text-[#F9E596]',
-                warning: 'bg-[#2B1B0E] border-amber-400 text-amber-200',
-                error: 'bg-[#2B0E14] border-rose-500 text-rose-200',
-                info: 'bg-[#1D1114] border-[#D4AF37]/70 text-[#F5EFE0]'
+                success: "bg-[#112419]/95 border-emerald-500/70 text-emerald-200",
+                error: "bg-[#2B0C12]/95 border-rose-500/70 text-rose-200",
+                warning: "bg-[#2B1D0A]/95 border-amber-500/70 text-amber-200",
+                info: "bg-[#1A0E12]/95 border-[#D4AF37]/70 text-[#F9E596]"
             };
-            toast.className = `px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+
+            const toast = document.createElement('div');
+            toast.className = `${styles[type] || styles.info} border px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-semibold backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto max-w-sm`;
             toast.textContent = message;
             container.appendChild(toast);
 
@@ -2480,74 +2490,31 @@
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
                 setTimeout(() => toast.remove(), 300);
-            }, 3200);
+            }, 3400);
         }
 
-        function showConfirmDialog(title, message, onConfirm) {
+        function showConfirmModal(title, message, onConfirm) {
             const modal = document.getElementById('confirmModal');
             document.getElementById('confirmModalTitle').textContent = title;
             document.getElementById('confirmModalMessage').textContent = message;
-            modal.classList.remove('hidden');
 
-            const btnOk = document.getElementById('confirmModalOk');
-            const btnCancel = document.getElementById('confirmModalCancel');
+            const okBtn = document.getElementById('confirmModalOk');
+            const cancelBtn = document.getElementById('confirmModalCancel');
 
             const cleanup = () => {
                 modal.classList.add('hidden');
-                btnOk.onclick = null;
-                btnCancel.onclick = null;
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
             };
 
-            btnCancel.onclick = cleanup;
-            btnOk.onclick = () => {
+            okBtn.onclick = () => {
                 cleanup();
-                onConfirm();
+                if (typeof onConfirm === 'function') onConfirm();
             };
+            cancelBtn.onclick = cleanup;
+
+            modal.classList.remove('hidden');
         }
-
-        // Gắn các hàm điều khiển vào window để HTML inline onclick hoạt động với type="module"
-        Object.assign(window, {
-            toggleSound,
-            toggleFullscreen,
-            openHonorModal,
-            closeHonorModal,
-            requestResetWinnersFromHonor,
-            exportWinnersCSV,
-            openAdminModal,
-            closeAdminLoginModal,
-            toggleAdminPasswordVisibility,
-            submitAdminLogin,
-            closeAdminModal,
-            switchAdminTab,
-            renderAdminParticipants,
-            addBulkParticipants,
-            deleteParticipant,
-            resetAllParticipantStatuses,
-            addNewPrizeItem,
-            deletePrizeItem,
-            updatePrizeField,
-            handlePrizeImageUpload,
-            handleCompanyLogoUpload,
-            removeCompanyLogo,
-            quickEditHeaderText,
-            selectPresetBackground,
-            handleCustomBackgroundUpload,
-            saveGeneralSettings,
-            resetDrawHistoryOnly,
-            factoryResetAll,
-            exportBackupJSON,
-            importBackupJSON,
-            selectPrize,
-            startSpin,
-            confirmWinner,
-            discardWinner,
-            proceedNextTurn
-        });
-
-        window.addEventListener('DOMContentLoaded', () => {
-            initGoldenDustCanvas();
-            initCloudSync();
-        });
 
         function initGoldenDustCanvas() {
             const canvas = document.getElementById('goldenDustCanvas');
@@ -2559,38 +2526,86 @@
                 canvas.width = window.innerWidth;
                 canvas.height = window.innerHeight;
             }
-            resize();
             window.addEventListener('resize', resize);
+            resize();
 
-            for (let i = 0; i < 55; i++) {
+            const count = Math.min(55, Math.floor(window.innerWidth / 25));
+            for (let i = 0; i < count; i++) {
                 particles.push({
                     x: Math.random() * canvas.width,
                     y: Math.random() * canvas.height,
                     r: Math.random() * 2.2 + 0.6,
+                    vx: (Math.random() - 0.5) * 0.35,
                     vy: -(Math.random() * 0.45 + 0.15),
-                    vx: (Math.random() - 0.5) * 0.3,
                     alpha: Math.random() * 0.65 + 0.2
                 });
             }
 
             function animate() {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                for (const p of particles) {
+                particles.forEach(p => {
                     p.x += p.vx;
                     p.y += p.vy;
                     if (p.y < -10) {
                         p.y = canvas.height + 10;
                         p.x = Math.random() * canvas.width;
                     }
+                    if (p.x < -10) p.x = canvas.width + 10;
+                    if (p.x > canvas.width + 10) p.x = -10;
+
                     ctx.beginPath();
                     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
                     ctx.fillStyle = `rgba(249, 229, 150, ${p.alpha})`;
                     ctx.fill();
-                }
+                });
                 requestAnimationFrame(animate);
             }
             animate();
         }
+
+        // Gắn các hàm ra phạm vi toàn cục (window) để các sự kiện onclick trong HTML gọi trực tiếp
+        Object.assign(window, {
+            toggleFullscreen,
+            toggleSound,
+            openHonorModal,
+            closeHonorModal,
+            requestResetWinnersFromHonor,
+            exportWinnersCSV,
+            openAdminModal,
+            closeAdminModal,
+            closeAdminLoginModal,
+            toggleAdminPasswordVisibility,
+            submitAdminLogin,
+            switchAdminTab,
+            selectPrize,
+            startSpin,
+            confirmWinner,
+            discardWinner,
+            proceedNextTurn,
+            quickEditHeaderText,
+            handleCompanyLogoUpload,
+            removeCompanyLogo,
+            addBulkParticipants,
+            deleteParticipant,
+            resetAllParticipantStatuses,
+            renderAdminParticipants,
+            addNewPrizeItem,
+            deletePrizeItem,
+            updatePrizeField,
+            handlePrizeImageUpload,
+            saveGeneralSettings,
+            selectPresetBackground,
+            handleCustomBackgroundUpload,
+            exportBackupJSON,
+            importBackupJSON,
+            resetDrawHistoryOnly,
+            factoryResetAll
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initGoldenDustCanvas();
+            initCloudSync();
+        });
     </script>
 </body>
 </html>
