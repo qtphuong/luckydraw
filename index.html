@@ -1012,97 +1012,50 @@
         let auth = null;
         let currentUser = null;
         let cloudDocRef = null;
+        let cloudMediaDocRef = null;
         let isRemoteUpdate = false;
-
-        function generateDefaultParticipants(totalCount = 150) {
-            const lastNames = ["Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Vũ", "Đặng", "Bùi", "Đỗ", "Ngô", "Dương", "Lý", "Trịnh", "Đinh", "Mai", "Phan", "Võ", "Trương", "Lâm", "Châu"];
-            const middleNames = ["Minh", "Thị Thu", "Hoàng", "Thị Lan", "Văn", "Thị Mai", "Quốc", "Thanh", "Mạnh", "Thị Kim", "Quang", "Thị Hồng", "Xuân", "Thị Bích", "Văn", "Thị Tuyết", "Tấn", "Mỹ", "Hữu", "Gia"];
-            const firstNames = ["Tuấn", "Hà", "Nam", "Anh", "Đức", "Phương", "Bảo", "Thảo", "Hùng", "Ngân", "Khải", "Nhung", "Trường", "Ngọc", "Thành", "Mai", "Phát", "Linh", "Phước", "Trúc", "Huy", "Như", "Diệp", "Lợi", "Yến", "Triết", "Trang", "Khoa", "Trân", "Long"];
-
-            const list = [];
-            for (let i = 1; i <= totalCount; i++) {
-                const code = "NV" + String(i).padStart(4, "0");
-                const ln = lastNames[(i * 3) % lastNames.length];
-                const mn = middleNames[(i * 7) % middleNames.length];
-                const fn = firstNames[(i * 11) % firstNames.length];
-                list.push(`${code} - ${ln} ${mn} ${fn}`);
-            }
-            return list;
-        }
-
-        const DEFAULT_PARTICIPANTS_RAW = generateDefaultParticipants(150);
+        let mediaAssetsCache = {
+            companyLogo: "",
+            customBgImage: "",
+            prizeImages: {}
+        };
 
         function getDefaultState() {
+            const defaultParticipants = Array.from({ length: 50 }, (_, idx) => {
+                const num = String(idx + 1).padStart(4, '0');
+                const sampleNames = [
+                    "Nguyễn Minh Tuấn", "Trần Thị Thu Hà", "Lê Hoàng Nam", "Phạm Thanh Thảo", "Hoàng Đức Anh",
+                    "Vũ Thị Mai Phương", "Đặng Quốc Bảo", "Bùi Xuân Yến", "Đỗ Gia Huy", "Ngô Phương Linh"
+                ];
+                return {
+                    id: "p_init_" + (idx + 1),
+                    code: "NV" + num,
+                    name: sampleNames[idx % sampleNames.length] + " #" + (idx + 1),
+                    status: 'eligible'
+                };
+            });
+
             return {
                 settings: {
-                    companyLogo: "",
-                    brandTitle: "ROYAL GALA NIGHT",
-                    brandSubtitle: "Đêm Tiệc Tri Ân & Vinh Danh",
                     eventTitle: "GALA DINNER & ROYAL LUCKY DRAW",
                     eventSubtitle: "CHƯƠNG TRÌNH TRI ÂN & MAY MẮN THƯỢNG LƯU",
+                    brandTitle: "ROYAL GALA NIGHT",
+                    brandSubtitle: "Đêm Tiệc Tri Ân & Vinh Danh",
+                    companyLogo: "",
                     allowDuplicateWin: false,
                     bgPreset: "unity_sunrise",
                     customBgImage: ""
                 },
                 prizes: [
-                    {
-                        id: "prize_lucky",
-                        name: "GIẢI MAY MẮN",
-                        reward: "Quà Tặng May Mắn",
-                        quantity: 100,
-                        order: 1,
-                        image: createLuxuryPrizeSvg('lucky')
-                    },
-                    {
-                        id: "prize_gratitude",
-                        name: "GIẢI TRI ÂN",
-                        reward: "Quà Tặng Tri Ân",
-                        quantity: 15,
-                        order: 2,
-                        image: createLuxuryPrizeSvg('gratitude')
-                    },
-                    {
-                        id: "prize_consolation",
-                        name: "GIẢI KHUYẾN KHÍCH",
-                        reward: "Quà Tặng Khuyến Khích",
-                        quantity: 10,
-                        order: 3,
-                        image: createLuxuryPrizeSvg('consolation')
-                    },
-                    {
-                        id: "prize_3",
-                        name: "GIẢI BA",
-                        reward: "2.000.000 VNĐ",
-                        quantity: 5,
-                        order: 4,
-                        image: createLuxuryPrizeSvg('third')
-                    },
-                    {
-                        id: "prize_2",
-                        name: "GIẢI NHÌ",
-                        reward: "5.000.000 VNĐ",
-                        quantity: 3,
-                        order: 5,
-                        image: createLuxuryPrizeSvg('second')
-                    },
-                    {
-                        id: "prize_1",
-                        name: "GIẢI NHẤT",
-                        reward: "10.000.000 VNĐ",
-                        quantity: 2,
-                        order: 6,
-                        image: createLuxuryPrizeSvg('first')
-                    },
-                    {
-                        id: "prize_special",
-                        name: "GIẢI ĐẶC BIỆT",
-                        reward: "Xe máy Honda SH",
-                        quantity: 1,
-                        order: 7,
-                        image: createLuxuryPrizeSvg('special')
-                    }
+                    { id: "prize_lucky", name: "GIẢI MAY MẮN", reward: "Quà Tặng May Mắn", quantity: 100, order: 1, image: createLuxuryPrizeSvg('lucky') },
+                    { id: "prize_gratitude", name: "GIẢI TRI ÂN", reward: "Quà Tặng Tri Ân", quantity: 15, order: 2, image: createLuxuryPrizeSvg('gratitude') },
+                    { id: "prize_consolation", name: "GIẢI KHUYẾN KHÍCH", reward: "Quà Tặng Khuyến Khích", quantity: 10, order: 3, image: createLuxuryPrizeSvg('consolation') },
+                    { id: "prize_3", name: "GIẢI BA", reward: "2.000.000 VNĐ", quantity: 5, order: 4, image: createLuxuryPrizeSvg('third') },
+                    { id: "prize_2", name: "GIẢI NHÌ", reward: "5.000.000 VNĐ", quantity: 3, order: 5, image: createLuxuryPrizeSvg('second') },
+                    { id: "prize_1", name: "GIẢI NHẤT", reward: "10.000.000 VNĐ", quantity: 2, order: 6, image: createLuxuryPrizeSvg('first') },
+                    { id: "prize_special", name: "GIẢI ĐẶC BIỆT", reward: "Xe máy Honda SH", quantity: 1, order: 7, image: createLuxuryPrizeSvg('special') }
                 ],
-                participants: DEFAULT_PARTICIPANTS_RAW.map((line, idx) => parseParticipantLine(line, idx)),
+                participants: defaultParticipants,
                 winners: []
             };
         }
@@ -1199,6 +1152,45 @@
 
                 // Đường dẫn lưu trữ dữ liệu công khai dùng chung cho toàn bộ các máy & IP
                 cloudDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'gala_state', 'live_session');
+                cloudMediaDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'gala_state', 'media_assets');
+
+                const applyMediaToState = () => {
+                    if (mediaAssetsCache.companyLogo) {
+                        appState.settings.companyLogo = mediaAssetsCache.companyLogo;
+                    }
+                    if (mediaAssetsCache.customBgImage) {
+                        appState.settings.customBgImage = mediaAssetsCache.customBgImage;
+                    }
+                    if (mediaAssetsCache.prizeImages && Array.isArray(appState.prizes)) {
+                        appState.prizes.forEach(p => {
+                            if (mediaAssetsCache.prizeImages[p.id]) {
+                                p.image = mediaAssetsCache.prizeImages[p.id];
+                            }
+                        });
+                    }
+                };
+
+                onSnapshot(cloudMediaDocRef, (mediaSnap) => {
+                    if (mediaSnap.exists()) {
+                        const mData = mediaSnap.data();
+                        if (mData && mData.payload) {
+                            try {
+                                mediaAssetsCache = JSON.parse(mData.payload);
+                                applyMediaToState();
+                                renderStage();
+                                if (!document.getElementById('adminModal').classList.contains('hidden')) {
+                                    updateAdminLogoPreview();
+                                    renderAdminPrizes();
+                                }
+                                if (!document.getElementById('honorModal').classList.contains('hidden')) {
+                                    renderHonorList();
+                                }
+                            } catch (e) {
+                                console.error("Lỗi giải mã kho ảnh:", e);
+                            }
+                        }
+                    }
+                });
 
                 onSnapshot(cloudDocRef, (snapshot) => {
                     if (snapshot.exists()) {
@@ -1209,6 +1201,7 @@
                                 if (parsed && Array.isArray(parsed.prizes) && Array.isArray(parsed.participants)) {
                                     isRemoteUpdate = true;
                                     appState = parsed;
+                                    applyMediaToState();
                                     if (!activePrizeId || !appState.prizes.some(p => p.id === activePrizeId)) {
                                         activePrizeId = autoSelectInitialPrize();
                                     }
@@ -1237,7 +1230,7 @@
 
                 activePrizeId = autoSelectInitialPrize();
                 renderStage();
-                showToast("Đã bật đồng bộ dữ liệu trực tuyến đa thiết bị!", "success");
+                showToast("Đã bật đồng bộ đám mây dung lượng cao!", "success");
             } catch (err) {
                 console.error("Lỗi khởi tạo đồng bộ:", err);
                 activePrizeId = autoSelectInitialPrize();
@@ -1245,17 +1238,47 @@
             }
         }
 
+        async function saveMediaAssets() {
+            if (!currentUser || !cloudMediaDocRef) return;
+            try {
+                await setDoc(cloudMediaDocRef, {
+                    payload: JSON.stringify(mediaAssetsCache),
+                    updatedAt: Date.now()
+                });
+            } catch (e) {
+                console.error("Lỗi lưu kho ảnh:", e);
+                showToast("Tổng dung lượng các ảnh vượt mức 1MB, hãy giảm nhẹ kích thước 1 ảnh!", "error");
+            }
+        }
+
         async function saveState(stateToSave = appState) {
             if (isRemoteUpdate) return;
             if (!currentUser || !cloudDocRef) return;
             try {
+                // Tách phần ảnh nặng sang kho media riêng để gói dữ liệu chính luôn siêu nhẹ và nhanh
+                const slimState = JSON.parse(JSON.stringify(stateToSave));
+                if (slimState.settings.companyLogo && slimState.settings.companyLogo.startsWith('data:image/') && !slimState.settings.companyLogo.startsWith('data:image/svg+xml')) {
+                    mediaAssetsCache.companyLogo = slimState.settings.companyLogo;
+                    slimState.settings.companyLogo = "__MEDIA_REF__";
+                }
+                if (slimState.settings.customBgImage && slimState.settings.customBgImage.startsWith('data:image/') && !slimState.settings.customBgImage.startsWith('data:image/svg+xml')) {
+                    mediaAssetsCache.customBgImage = slimState.settings.customBgImage;
+                    slimState.settings.customBgImage = "__MEDIA_REF__";
+                }
+                slimState.prizes.forEach(p => {
+                    if (p.image && p.image.startsWith('data:image/') && !p.image.startsWith('data:image/svg+xml')) {
+                        mediaAssetsCache.prizeImages[p.id] = p.image;
+                        p.image = "__MEDIA_REF__";
+                    }
+                });
+
                 await setDoc(cloudDocRef, {
-                    payload: JSON.stringify(stateToSave),
+                    payload: JSON.stringify(slimState),
                     updatedAt: Date.now()
                 });
             } catch (e) {
                 console.error("Lỗi lưu dữ liệu lên đám mây:", e);
-                showToast("Không thể đồng bộ dữ liệu (kiểm tra dung lượng ảnh tải lên)!", "error");
+                showToast("Lỗi đồng bộ dữ liệu lên máy chủ!", "error");
             }
         }
 
@@ -2044,7 +2067,7 @@
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    const maxDim = 320;
+                    const maxDim = 600;
                     let w = img.width;
                     let h = img.height;
                     if (w > maxDim || h > maxDim) {
@@ -2059,11 +2082,14 @@
                     canvas.width = w;
                     canvas.height = h;
                     canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                    appState.settings.companyLogo = canvas.toDataURL('image/png');
+                    const compressedLogo = canvas.toDataURL('image/webp', 0.9);
+                    appState.settings.companyLogo = compressedLogo;
+                    mediaAssetsCache.companyLogo = compressedLogo;
+                    saveMediaAssets();
                     saveState();
                     updateAdminLogoPreview();
                     renderStage();
-                    showToast("Đã cập nhật Logo Công Ty lên sân khấu!", "success");
+                    showToast("Đã cập nhật Logo Công Ty sắc nét lên sân khấu!", "success");
                 };
                 img.src = e.target.result;
             };
@@ -2072,6 +2098,8 @@
 
         function removeCompanyLogo() {
             appState.settings.companyLogo = "";
+            mediaAssetsCache.companyLogo = "";
+            saveMediaAssets();
             saveState();
             updateAdminLogoPreview();
             renderStage();
@@ -2251,7 +2279,7 @@
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    const maxDim = 360;
+                    const maxDim = 720;
                     let w = img.width;
                     let h = img.height;
                     if (w > maxDim || h > maxDim) {
@@ -2266,8 +2294,11 @@
                     canvas.width = w;
                     canvas.height = h;
                     canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                    updatePrizeField(prizeId, 'image', canvas.toDataURL('image/webp', 0.8));
-                    showToast("Đã cập nhật ảnh giải thưởng!", "success");
+                    const compressedImg = canvas.toDataURL('image/webp', 0.88);
+                    mediaAssetsCache.prizeImages[prizeId] = compressedImg;
+                    saveMediaAssets();
+                    updatePrizeField(prizeId, 'image', compressedImg);
+                    showToast("Đã cập nhật ảnh giải thưởng độ nét cao!", "success");
                 };
                 img.src = e.target.result;
             };
@@ -2331,7 +2362,7 @@
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    const maxDim = 1280;
+                    const maxDim = 1920;
                     let w = img.width;
                     let h = img.height;
                     if (w > maxDim || h > maxDim) {
@@ -2347,12 +2378,15 @@
                     canvas.height = h;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, w, h);
-                    appState.settings.customBgImage = canvas.toDataURL('image/jpeg', 0.65);
+                    const compressedBg = canvas.toDataURL('image/jpeg', 0.82);
+                    appState.settings.customBgImage = compressedBg;
                     appState.settings.bgPreset = 'custom';
+                    mediaAssetsCache.customBgImage = compressedBg;
+                    saveMediaAssets();
                     saveState();
                     applyStageBackground();
                     updateBackgroundPresetUI();
-                    showToast("Đã tải lên và áp dụng ảnh nền sự kiện!", "success");
+                    showToast("Đã tải lên ảnh nền Full HD cho sân khấu!", "success");
                 };
                 img.src = e.target.result;
             };
