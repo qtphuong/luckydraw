@@ -1,0 +1,2570 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royal Gala Lucky Draw — Bốc Thăm Trúng Thưởng Hoàng Gia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --obsidian: #090807;
+            --velvet-burgundy: #23060c;
+            --gold-light: #F9E596;
+            --gold-primary: #D4AF37;
+            --gold-dark: #996515;
+        }
+
+        body {
+            font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--obsidian);
+            color: #F8F5EE;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Lớp nền nghệ thuật Hào hùng & Đồng đội */
+        #heroicStageBg {
+            position: fixed;
+            inset: 0;
+            background-size: cover;
+            background-position: center bottom;
+            background-repeat: no-repeat;
+            z-index: 0;
+            transition: background-image 0.6s ease-in-out;
+        }
+
+        /* Hiệu ứng tia sáng hào quang mặt trời (God Rays) */
+        .heroic-god-rays {
+            position: fixed;
+            top: -35%;
+            left: 50%;
+            width: 180vw;
+            height: 180vw;
+            transform: translateX(-50%);
+            background: repeating-conic-gradient(
+                from 0deg,
+                rgba(249, 229, 150, 0.055) 0deg 8deg,
+                transparent 8deg 22deg
+            );
+            mask-image: radial-gradient(circle at 50% 45%, black 15%, transparent 65%);
+            -webkit-mask-image: radial-gradient(circle at 50% 45%, black 15%, transparent 65%);
+            animation: slowSunRays 80s linear infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes slowSunRays {
+            from { transform: translateX(-50%) rotate(0deg); }
+            to { transform: translateX(-50%) rotate(360deg); }
+        }
+
+        /* Lớp phủ tối Royal Luxury giúp nổi bật khung quay vàng 24K */
+        .royal-vignette-overlay {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 50% 42%, rgba(25, 8, 12, 0.42) 0%, rgba(10, 6, 7, 0.78) 68%, rgba(5, 4, 4, 0.92) 100%),
+                linear-gradient(180deg, rgba(8, 5, 6, 0.65) 0%, rgba(18, 6, 10, 0.25) 45%, rgba(6, 4, 5, 0.85) 100%);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .font-royal {
+            font-family: 'Playfair Display', 'Cormorant Garamond', 'Times New Roman', serif;
+            font-feature-settings: "kern" 1, "liga" 1;
+        }
+
+        .font-cinzel {
+            font-family: 'Be Vietnam Pro', 'Playfair Display', sans-serif;
+            font-feature-settings: "kern" 1;
+        }
+
+        /* Hiệu ứng chữ Vàng 24K Champagne */
+        .gold-foil-text {
+            background: linear-gradient(180deg, #FFF8D6 0%, #F3D179 35%, #D4AF37 70%, #9E731C 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.85));
+        }
+
+        /* Khung viền kép Art Deco Hoàng Gia */
+        .royal-frame {
+            background: linear-gradient(160deg, rgba(22, 9, 12, 0.84) 0%, rgba(9, 7, 7, 0.90) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 175, 55, 0.6);
+            box-shadow: 
+                0 25px 60px -15px rgba(0, 0, 0, 0.92),
+                0 0 38px rgba(212, 175, 55, 0.16),
+                inset 0 0 0 1px rgba(249, 229, 150, 0.14);
+            position: relative;
+        }
+
+        /* Hoa văn góc Art Deco */
+        .corner-ornament {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .corner-tl { top: 8px; left: 8px; border-top: 2px solid #D4AF37; border-left: 2px solid #D4AF37; }
+        .corner-tr { top: 8px; right: 8px; border-top: 2px solid #D4AF37; border-right: 2px solid #D4AF37; }
+        .corner-bl { bottom: 8px; left: 8px; border-bottom: 2px solid #D4AF37; border-left: 2px solid #D4AF37; }
+        .corner-br { bottom: 8px; right: 8px; border-bottom: 2px solid #D4AF37; border-right: 2px solid #D4AF37; }
+
+        /* Khung trưng bày giải thưởng */
+        .prize-showcase-box {
+            background: radial-gradient(circle at 50% 45%, #2b1a12 0%, #120b09 75%, #090707 100%);
+            border: 2px solid #D4AF37;
+            box-shadow: 
+                0 0 40px rgba(212, 175, 55, 0.2),
+                inset 0 0 30px rgba(212, 175, 55, 0.12);
+        }
+
+        /* Bảng tên khắc vàng trên nhung đen */
+        .royal-name-plaque {
+            background: radial-gradient(ellipse at 50% 50%, #1f0c11 0%, #0d0809 80%);
+            border: 2px solid #D4AF37;
+            box-shadow: 
+                0 20px 50px rgba(0, 0, 0, 0.85),
+                0 0 35px rgba(212, 175, 55, 0.18),
+                inset 0 0 25px rgba(212, 175, 55, 0.12);
+        }
+
+        @keyframes royalWinnerAura {
+            0%, 100% {
+                box-shadow: 0 0 35px rgba(212, 175, 55, 0.45), inset 0 0 30px rgba(212, 175, 55, 0.2);
+                border-color: #D4AF37;
+            }
+            50% {
+                box-shadow: 0 0 70px rgba(249, 229, 150, 0.85), inset 0 0 45px rgba(249, 229, 150, 0.35);
+                border-color: #FFF3B0;
+            }
+        }
+
+        .winner-highlight {
+            animation: royalWinnerAura 1.8s infinite ease-in-out;
+        }
+
+        @keyframes velvetRoll {
+            0% { transform: translateY(-3px); opacity: 0.85; }
+            50% { transform: translateY(3px); opacity: 1; }
+            100% { transform: translateY(-3px); opacity: 0.85; }
+        }
+
+        .rolling-text {
+            animation: velvetRoll 0.11s infinite linear;
+        }
+        /* Cấu hình hiển thị sắc nét cho 6 ô ký tự ở mọi trạng thái */
+        .code-char-box {
+            background-color: #1F0B10 !important;
+            background-image: linear-gradient(180deg, #34131B 0%, #16070B 100%) !important;
+            color: #FFF3B0 !important;
+            -webkit-text-fill-color: #FFF3B0 !important;
+            border: 2px solid #D4AF37 !important;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95) !important;
+        }
+        /* Trạng thái ô ký tự đã chốt dừng (Nền vàng kim rực sáng + Chữ đen đậm tương phản tối đa) */
+        .code-char-locked {
+            background-color: #F3D179 !important;
+            background-image: linear-gradient(180deg, #FFF8D6 0%, #F3D179 48%, #C99726 100%) !important;
+            color: #140804 !important;
+            -webkit-text-fill-color: #140804 !important;
+            border: 2.5px solid #FFFFFF !important;
+            box-shadow: 0 0 30px rgba(249, 229, 150, 0.95), inset 0 2px 4px rgba(255, 255, 255, 0.9) !important;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+            transform: scale(1.06);
+            transition: all 0.2s ease;
+        }
+
+        /* Hiệu ứng ánh kim chạy ngang nút bấm (Shimmer Sweep) */
+        .btn-royal-gold {
+            background: linear-gradient(135deg, #F9E596 0%, #D4AF37 50%, #AA771C 100%);
+            color: #120804;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px -5px rgba(212, 175, 55, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .btn-royal-gold::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -75%;
+            width: 50%;
+            height: 200%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+            transform: rotate(25deg);
+            transition: left 0.65s ease;
+        }
+        .btn-royal-gold:hover:not(:disabled)::after {
+            left: 135%;
+        }
+        .btn-royal-gold:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 38px -4px rgba(249, 229, 150, 0.6);
+        }
+        .btn-royal-gold:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        /* Nút viền vàng hoàng gia */
+        .btn-royal-outline {
+            background: rgba(20, 10, 12, 0.75);
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            color: #F9E596;
+            transition: all 0.2s ease;
+        }
+        .btn-royal-outline:hover {
+            background: rgba(212, 175, 55, 0.15);
+            border-color: #F9E596;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.25);
+        }
+
+        /* Custom Scrollbar Luxury */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0c0908; }
+        ::-webkit-scrollbar-thumb { background: #8c6d1f; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
+    </style>
+</head>
+<body class="flex flex-col justify-between select-none relative">
+
+    <!-- LỚP NỀN SÂN KHẤU HÀO HÙNG & ĐỒNG ĐỘI -->
+    <div id="heroicStageBg"></div>
+    <div class="heroic-god-rays"></div>
+    <div class="royal-vignette-overlay"></div>
+
+    <!-- CANVAS HẠT BỤI VÀNG & TÀN LỬA BAY BỔNG (GOLDEN EMBERS) -->
+    <canvas id="goldenDustCanvas" class="fixed inset-0 pointer-events-none z-[3]"></canvas>
+
+    <!-- HEADER GALA HOÀNG GIA -->
+    <header class="relative z-20 w-full px-4 sm:px-10 pt-5 pb-3 flex items-center justify-between gap-4 border-b border-[#D4AF37]/20 bg-gradient-to-b from-black/60 to-transparent">
+        <!-- Biểu tượng Logo Công Ty & Danh hiệu Thương Hiệu -->
+        <div class="flex items-center gap-3.5">
+            <div onclick="openAdminModal()" title="Nhấn để thay Logo Công ty trong Quản Trị" class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl p-[1.5px] bg-gradient-to-b from-[#FFF3B0] via-[#D4AF37] to-[#7A5210] shadow-[0_0_20px_rgba(212,175,55,0.35)] flex-shrink-0 cursor-pointer group overflow-hidden">
+                <div class="w-full h-full rounded-[14px] bg-[#14070A] flex items-center justify-center overflow-hidden relative">
+                    <!-- Crown SVG mặc định (ẩn khi có logo công ty) -->
+                    <svg id="defaultCrownIcon" class="w-7 h-7 sm:w-8 sm:h-8 text-[#F3D179] group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M5 16L3 5L8.5 10L12 4L15.5 10L21 5L19 16H5M19 19C19 19.6 18.6 20 18 20H6C5.4 20 5 19.6 5 19V18H19V19Z"/>
+                    </svg>
+                    <!-- Ảnh Logo Công Ty tùy chỉnh -->
+                    <img id="headerCompanyLogoImg" src="" alt="Logo Công Ty" class="hidden w-full h-full object-contain p-1.5 group-hover:scale-105 transition-transform">
+                </div>
+            </div>
+            <div class="hidden lg:block">
+                <span id="displayBrandTitle" class="font-cinzel text-xs uppercase tracking-[0.22em] text-[#F9E596] block font-extrabold">ROYAL GALA NIGHT</span>
+                <span id="displayBrandSubtitle" class="text-xs text-[#E5DEC9]/80 tracking-wider block mt-0.5">Đêm Tiệc Tri Ân & Vinh Danh</span>
+            </div>
+        </div>
+
+        <!-- Tiêu đề Trung Tâm (Cho phép sửa trong Quản trị hoặc nhấp để sửa nhanh) -->
+        <div class="text-center flex-1 px-2">
+            <div class="flex items-center justify-center gap-3 mb-1">
+                <span class="hidden sm:inline-block h-[1px] w-12 bg-gradient-to-r from-transparent to-[#D4AF37]"></span>
+                <span id="displayEventSubtitle" onclick="quickEditHeaderText('eventSubtitle', 'Nhập dòng phụ đề phía trên:')" title="Nhấn để sửa nhanh chữ" class="font-cinzel text-[10px] sm:text-xs tracking-[0.32em] uppercase text-[#E8C97A] font-semibold cursor-pointer hover:text-white transition">
+                    CHƯƠNG TRÌNH TRI ÂN & MAY MẮN THƯỢNG LƯU
+                </span>
+                <span class="hidden sm:inline-block h-[1px] w-12 bg-gradient-to-l from-transparent to-[#D4AF37]"></span>
+            </div>
+            <h1 id="displayEventTitle" onclick="quickEditHeaderText('eventTitle', 'Nhập tiêu đề chính sự kiện:')" title="Nhấn để sửa nhanh tiêu đề" class="font-royal text-2xl sm:text-4xl lg:text-[42px] font-black uppercase tracking-[0.08em] gold-foil-text leading-tight cursor-pointer hover:brightness-110 transition">
+                GALA DINNER & ROYAL LUCKY DRAW
+            </h1>
+        </div>
+
+        <!-- Cụm Nút Điều Khiển Góc Phải -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Nút Toàn Màn Hình (Full Screen) -->
+            <button id="btnToggleFullscreen" onclick="toggleFullscreen()" title="Bật / Thoát Chế Độ Toàn Màn Hình Sân Khấu" class="btn-royal-outline p-2.5 sm:p-3 rounded-xl flex items-center justify-center cursor-pointer">
+                <svg id="iconEnterFullscreen" class="w-5 h-5 text-[#F9E596]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                </svg>
+                <svg id="iconExitFullscreen" class="w-5 h-5 hidden text-[#F9E596]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25"/>
+                </svg>
+            </button>
+
+            <!-- Nút Âm thanh -->
+            <button id="btnToggleSound" onclick="toggleSound()" title="Bật / Tắt Âm Thanh Pha Lê" class="btn-royal-outline p-2.5 sm:p-3 rounded-xl flex items-center justify-center cursor-pointer">
+                <svg id="iconSoundOn" class="w-5 h-5 text-[#F9E596]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                </svg>
+                <svg id="iconSoundOff" class="w-5 h-5 hidden text-stone-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                </svg>
+            </button>
+
+            <!-- Nút Bảng Vinh Danh Hoàng Gia -->
+            <button onclick="openHonorModal()" class="btn-royal-gold px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl font-extrabold text-xs sm:text-sm tracking-wider uppercase flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#1A0D02]" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                </svg>
+                <span class="hidden sm:inline">Bảng Vinh Danh</span>
+                <span id="badgeWinnerCount" class="bg-[#18070B] text-[#F9E596] border border-[#D4AF37]/50 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+            </button>
+
+            <!-- Nút Quản Trị Hệ Thống -->
+            <button onclick="openAdminModal()" title="Quản Trị Cơ Cấu Giải & Danh Sách" class="btn-royal-outline p-2.5 sm:p-3 rounded-xl flex items-center gap-2 cursor-pointer">
+                <svg class="w-5 h-5 text-[#D4AF37]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <span class="hidden xl:inline text-xs font-bold uppercase tracking-wider text-[#E8C97A]">Quản Trị</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- THANH CHỌN HẠNG GIẢI THẺ BÀI HOÀNG GIA -->
+    <div class="relative z-10 w-full max-w-6xl mx-auto px-4 pt-4 pb-1">
+        <div id="prizeSelectorBar" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
+            <!-- Render bằng JS -->
+        </div>
+    </div>
+
+    <!-- SÂN KHẤU CHÍNH (MAIN ROYAL STAGE) -->
+    <main class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex-1 flex flex-col justify-center">
+        <div class="royal-frame rounded-3xl p-5 sm:p-8 lg:p-10">
+            <!-- Hoa văn 4 góc Art Deco -->
+            <div class="corner-ornament corner-tl"></div>
+            <div class="corner-ornament corner-tr"></div>
+            <div class="corner-ornament corner-bl"></div>
+            <div class="corner-ornament corner-br"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                
+                <!-- CỘT TRÁI: TRƯNG BÀY GIẢI THƯỞNG (5 CỘT) -->
+                <div class="lg:col-span-5 flex flex-col items-center">
+                    <!-- Khung trưng bày ảnh giải thưởng -->
+                    <div class="prize-showcase-box w-full max-w-sm aspect-[4/3] rounded-2xl p-4 flex items-center justify-center overflow-hidden relative group">
+                        <div class="absolute inset-2 border border-[#D4AF37]/30 rounded-xl pointer-events-none z-10"></div>
+                        <img id="stagePrizeImage" src="" alt="Giải thưởng" class="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105">
+                        
+                        <!-- Lớp phủ khi hạng giải đã trao đủ -->
+                        <div id="prizeCompletedOverlay" class="hidden absolute inset-0 bg-[#090707]/88 backdrop-blur-sm flex flex-col items-center justify-center text-center p-5 z-20">
+                            <span class="px-4 py-1.5 rounded-full border border-[#D4AF37] bg-[#241309] text-[#F9E596] font-cinzel font-bold text-xs uppercase tracking-[0.2em] mb-2">
+                                Đã Trao Đủ Giải
+                            </span>
+                            <p class="text-[#E5DEC9]/80 text-xs sm:text-sm">Hạng giải này đã hoàn tất nghi thức vinh danh</p>
+                        </div>
+                    </div>
+
+                    <!-- Tên Hạng Giải & Giá Trị -->
+                    <div class="text-center mt-5">
+                        <div class="inline-flex items-center gap-2 mb-1">
+                            <span class="h-[1px] w-6 bg-[#D4AF37]/60"></span>
+                            <span class="font-cinzel text-[11px] uppercase tracking-[0.25em] text-[#D4AF37]">Hạng Giải Đang Quay</span>
+                            <span class="h-[1px] w-6 bg-[#D4AF37]/60"></span>
+                        </div>
+                        <h2 id="stagePrizeName" class="font-royal text-2xl sm:text-3xl lg:text-4xl font-black uppercase tracking-wider gold-foil-text">
+                            GIẢI ĐẶC BIỆT
+                        </h2>
+                        <p id="stagePrizeReward" class="text-lg sm:text-xl font-bold text-[#F5EFE0] mt-1 tracking-wide">
+                            Xe máy Honda SH
+                        </p>
+                    </div>
+
+                    <!-- Bảng đếm số lượng Đã Trao / Còn Lại -->
+                    <div class="mt-4 flex items-center justify-center gap-8 bg-[#12080A]/90 border border-[#D4AF37]/35 px-7 py-3 rounded-2xl shadow-inner">
+                        <div class="text-center">
+                            <span class="block text-[10px] font-cinzel font-bold uppercase tracking-[0.2em] text-[#B8A98E]">ĐÃ QUAY</span>
+                            <span id="stagePrizeDrawnCount" class="font-royal text-2xl sm:text-3xl font-black text-[#F8F5EE]">0/1</span>
+                        </div>
+                        <div class="h-9 w-[1px] bg-gradient-to-b from-transparent via-[#D4AF37]/50 to-transparent"></div>
+                        <div class="text-center">
+                            <span class="block text-[10px] font-cinzel font-bold uppercase tracking-[0.2em] text-[#D4AF37]">CÒN LẠI</span>
+                            <span id="stagePrizeRemainCount" class="font-royal text-2xl sm:text-3xl font-black text-[#F9E596]">1</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CỘT PHẢI: BẢNG TÊN KHẮC VÀNG & ĐIỀU KHIỂN LƯỢT QUAY (7 CỘT) -->
+                <div class="lg:col-span-7 flex flex-col items-center">
+                    <!-- Dải trạng thái khách mời hợp lệ -->
+                    <div class="mb-4 flex items-center gap-2.5 px-5 py-1.5 rounded-full bg-[#17090C] border border-[#D4AF37]/40 text-[#E8C97A] text-xs sm:text-sm font-medium tracking-wider">
+                        <span class="w-2 h-2 rounded-full bg-[#F9E596] animate-ping"></span>
+                        <span id="stageTurnStatus">Sẵn sàng vinh danh • Còn <strong id="eligibleCountText" class="text-white font-bold">0</strong> khách mời hợp lệ</span>
+                    </div>
+
+                    <!-- Khung Bảng Tên Hoàng Gia (Name Plaque) -->
+                    <div id="slotBoard" class="royal-name-plaque w-full rounded-2xl p-6 sm:p-10 text-center relative transition-all duration-500 min-h-[230px] sm:min-h-[260px] flex flex-col items-center justify-center">
+                        <!-- Đường chỉ vàng mảnh bên trong -->
+                        <div class="absolute inset-2.5 border border-[#D4AF37]/25 rounded-xl pointer-events-none"></div>
+
+                        <!-- Nhãn tiêu đề phía trên dãy 6 ô mã nhân viên -->
+                        <div id="slotCodeBadge" class="mb-4 px-4 py-1 rounded-full bg-[#2A150B] border border-[#D4AF37]/60 text-[#F9E596] font-cinzel font-bold text-xs sm:text-sm tracking-[0.25em] uppercase">
+                            MÃ SỐ NHÂN VIÊN MAY MẮN
+                        </div>
+
+                        <!-- 6 Ô KÝ TỰ MÃ NHÂN VIÊN QUAY LẦN LƯỢT -->
+                        <div id="codeSlotsContainer" class="flex items-center justify-center gap-1.5 sm:gap-3 my-1 relative z-10">
+                            <div class="code-char-box w-11 h-14 sm:w-16 sm:h-20 md:w-[72px] md:h-[88px] rounded-xl shadow-[0_8px_20px_rgba(0,0,0,0.8)] flex items-center justify-center font-cinzel text-2xl sm:text-4xl md:text-5xl font-black">★</div>
+                            <div class="code-char-box w-11 h-14 sm:w-16 sm:h-20 md:w-[72px] md:h-[88px] rounded-xl shadow-[0_8px_20px_rgba(0,0,0,0.8)] flex items-center justify-center font-cinzel text-2xl sm:text-4xl md:text-5xl font-black">★</div>
+                            <div class="code-char-box w-11 h-14 sm:w-16 sm:h-20 md:w-[72px] md:h-[88px] rounded-xl shadow-[0_8px_20px_rgba(0,0,0,0.8)] flex items-center justify-center font-cinzel text-2xl sm:text-4xl md:text-5xl font-black">★</div>
+                            <div class="code-char-box w-11 h-14 sm:w-16 sm:h-20 md:w-[72px] md:h-[88px] rounded-xl shadow-[0_8px_20px_rgba(0,0,0,0.8)] flex items-center justify-center font-cinzel text-2xl sm:text-4xl md:text-5xl font-black">★</div>
+                            <div class="code-char-box w-11 h-14 sm:w-16 sm:h-20 md:w-[72px] md:h-[88px] rounded-xl shadow-[0_8px_20px_rgba(0,0,0,0.8)] flex items-center justify-center font-cinzel text-2xl sm:text-4xl md:text-5xl font-black">★</div>
+                            <div class="code-char-box w-11 h-14 sm:w-16 sm:h-20 md:w-[72px] md:h-[88px] rounded-xl shadow-[0_8px_20px_rgba(0,0,0,0.8)] flex items-center justify-center font-cinzel text-2xl sm:text-4xl md:text-5xl font-black">★</div>
+                        </div>
+
+                        <!-- TÊN NHÂN VIÊN TRÚNG GIẢI (ẨN KHI QUAY, CHỈ HIỆN KHI ĐÃ CHỐT MÃ) -->
+                        <div id="slotNameDisplay" class="hidden font-royal text-2xl sm:text-4xl lg:text-[42px] font-black gold-foil-text tracking-wide break-words w-full leading-tight mt-4 pt-3 border-t border-[#D4AF37]/30 transition-all duration-500">
+                        </div>
+
+                        <div id="slotSubInfo" class="mt-3.5 text-xs sm:text-sm font-medium text-[#C9BDA6] tracking-wide">
+                            Nhấn nút <span class="text-[#F9E596] font-semibold">"KHỞI ĐỘNG VÒNG QUAY"</span> bên dưới để tìm mã nhân viên trúng giải
+                        </div>
+                    </div>
+
+                    <!-- KHU VỰC NÚT ĐIỀU KHIỂN THEO TRẠNG THÁI (STATE MACHINE) -->
+                    <div class="mt-7 w-full flex flex-col items-center justify-center min-h-[90px]">
+                        
+                        <!-- TRẠNG THÁI 1: SẴN SÀNG QUAY -->
+                        <div id="controlsIdle" class="w-full flex flex-col sm:flex-row items-center justify-center gap-4">
+                            <button id="btnStartSpin" onclick="startSpin()" class="btn-royal-gold w-full sm:w-auto px-10 py-4 sm:py-5 rounded-2xl font-cinzel font-black text-lg sm:text-xl uppercase tracking-[0.14em] flex items-center justify-center gap-3 cursor-pointer">
+                                <svg class="w-6 h-6 text-[#1A0D02]" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 2L14.8 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.5L12 2Z"/>
+                                </svg>
+                                <span>KHỞI ĐỘNG VÒNG QUAY</span>
+                            </button>
+                        </div>
+
+                        <!-- TRẠNG THÁI 2: ĐANG QUAY -->
+                        <div id="controlsSpinning" class="hidden w-full flex flex-col items-center justify-center">
+                            <button disabled class="px-10 py-4 sm:py-5 rounded-2xl bg-[#1F0E12] border border-[#D4AF37]/60 text-[#F9E596] font-cinzel font-bold text-base sm:text-lg uppercase tracking-[0.18em] flex items-center gap-3 cursor-wait shadow-lg">
+                                <svg class="w-6 h-6 animate-spin text-[#D4AF37]" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                                    <path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                                </svg>
+                                <span>ĐANG CHỌN CHỦ NHÂN MAY MẮN...</span>
+                            </button>
+                        </div>
+
+                        <!-- TRẠNG THÁI 3: ĐÃ DỪNG -> CHỜ XÁC NHẬN GIỮ HAY XÓA -->
+                        <div id="controlsDecision" class="hidden w-full flex flex-col items-center gap-3.5">
+                            <p class="text-[#E8C97A] text-xs sm:text-sm font-medium tracking-wider uppercase font-cinzel">
+                                Nghi thức xác nhận kết quả lượt quay:
+                            </p>
+                            <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+                                <!-- Nút Giữ lại & Lưu danh sách -->
+                                <button onclick="confirmWinner()" class="btn-royal-gold w-full sm:w-auto px-6 py-4 rounded-xl font-extrabold text-sm sm:text-base uppercase tracking-wider flex items-center justify-center gap-2.5 cursor-pointer">
+                                    <svg class="w-5 h-5 text-[#1A0D02]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                    <span>XÁC NHẬN & LƯU DANH SÁCH</span>
+                                </button>
+
+                                <!-- Nút Hủy lượt & Xóa tên -->
+                                <button onclick="discardWinner()" class="w-full sm:w-auto px-6 py-4 rounded-xl bg-[#2D0A10] hover:bg-[#420F18] border border-rose-500/60 text-rose-200 font-bold text-sm sm:text-base uppercase tracking-wider shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+                                    <svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                    </svg>
+                                    <span>HỦY LƯỢT & XÓA TÊN</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- TRẠNG THÁI 4: ĐÃ XÁC NHẬN -> GIỮ MÀN HÌNH CHO ĐẾN KHI NHẤN TIẾP TỤC -->
+                        <div id="controlsNext" class="hidden w-full flex flex-col items-center gap-3">
+                            <div class="px-4 py-1 rounded-full bg-[#1C2A1E]/80 border border-emerald-500/50 text-emerald-300 text-xs font-semibold tracking-wider">
+                                ✦ Đã ghi danh vào Bảng Vàng Hoàng Gia ✦
+                            </div>
+                            <button id="btnNextTurn" onclick="proceedNextTurn()" class="btn-royal-gold w-full sm:w-auto px-9 py-4 rounded-2xl font-cinzel font-black text-base sm:text-lg uppercase tracking-[0.14em] flex items-center justify-center gap-3 cursor-pointer">
+                                <span id="btnNextTurnText">TIẾP TỤC LƯỢT KẾ TIẾP</span>
+                                <svg class="w-5 h-5 text-[#1A0D02]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER GALA: DẢI VINH DANH GẦN NHẤT -->
+    <footer class="relative z-10 w-full bg-black/70 border-t border-[#D4AF37]/25 px-4 sm:px-10 py-3 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2.5 text-[#D4AF37] font-semibold">
+                <span>👑 Vinh danh gần nhất:</span>
+                <span id="recentWinnerTicker" class="text-[#E5DEC9]/80 font-normal">Chưa có khách mời nào được vinh danh.</span>
+            </div>
+            <div class="text-[#B8A98E] tracking-wide">
+                Tổng khách mời: <strong id="footerTotalParticipants" class="text-white">0</strong> &nbsp;•&nbsp; Đã trúng giải: <strong id="footerTotalWinners" class="text-[#F9E596]">0</strong>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: BẢNG VINH DANH HOÀNG GIA (HALL OF FAME)                      -->
+    <!-- ===================================================================== -->
+    <div id="honorModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="royal-frame w-full max-w-5xl rounded-3xl p-5 sm:p-8 shadow-2xl my-auto max-h-[92vh] flex flex-col">
+            <div class="corner-ornament corner-tl"></div>
+            <div class="corner-ornament corner-tr"></div>
+            <div class="corner-ornament corner-bl"></div>
+            <div class="corner-ornament corner-br"></div>
+
+            <!-- Header Modal -->
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#D4AF37]/30">
+                <div>
+                    <span class="font-cinzel text-xs font-bold uppercase tracking-[0.28em] text-[#D4AF37]">Royal Hall of Fame</span>
+                    <h2 class="font-royal text-2xl sm:text-4xl font-black uppercase gold-foil-text mt-0.5">BẢNG VÀNG VINH DANH</h2>
+                </div>
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <button onclick="exportWinnersCSV()" class="btn-royal-gold px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer">
+                        <svg class="w-4 h-4 text-[#1A0D02]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        <span>Xuất Excel (CSV)</span>
+                    </button>
+                    <button onclick="closeHonorModal()" class="btn-royal-outline p-2.5 rounded-xl cursor-pointer">
+                        <svg class="w-5 h-5 text-[#F9E596]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Nội dung danh sách vinh danh -->
+            <div id="honorListContainer" class="flex-1 overflow-y-auto py-5 space-y-6 pr-1">
+                <!-- Render bằng JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: TRANG QUẢN TRỊ SỰ KIỆN (ROYAL ADMIN PANEL)                   -->
+    <!-- ===================================================================== -->
+    <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-6 overflow-y-auto">
+        <div class="bg-[#110B0C] border border-[#D4AF37]/50 w-full max-w-6xl rounded-3xl shadow-2xl my-auto max-h-[94vh] flex flex-col text-[#F5EFE0] overflow-hidden">
+            
+            <!-- Header Admin -->
+            <div class="bg-[#1A0D10] px-6 py-4 border-b border-[#D4AF37]/30 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F9E596] to-[#AA771C] flex items-center justify-center text-[#18070B] font-black shadow">
+                        👑
+                    </div>
+                    <div>
+                        <h2 class="font-royal text-lg sm:text-xl font-bold text-[#F9E596]">Quản Trị Chương Trình Gala</h2>
+                        <p class="text-xs text-[#B8A98E]">Đồng bộ dữ liệu trực tuyến theo thời gian thực trên mọi thiết bị</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="resetDrawHistoryOnly()" title="Xóa kết quả đã quay để bắt đầu lại từ đầu" class="px-3.5 py-2 rounded-xl bg-amber-800/80 hover:bg-amber-700 border border-amber-400/50 text-amber-100 font-bold text-xs sm:text-sm cursor-pointer transition">
+                        🔄 Reset Lượt Quay
+                    </button>
+                    <button onclick="closeAdminModal()" class="btn-royal-gold px-4 py-2 rounded-xl font-bold text-xs sm:text-sm cursor-pointer">
+                        Hoàn Tất & Về Sân Khấu
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="flex border-b border-[#D4AF37]/25 bg-[#150A0C] px-4 sm:px-6 gap-2 overflow-x-auto">
+                <button onclick="switchAdminTab('participants')" id="tabBtn-participants" class="admin-tab-btn px-4 py-3.5 font-bold text-xs sm:text-sm border-b-2 border-[#D4AF37] text-[#F9E596] whitespace-nowrap cursor-pointer">
+                    1. Danh Sách Khách Mời
+                </button>
+                <button onclick="switchAdminTab('prizes')" id="tabBtn-prizes" class="admin-tab-btn px-4 py-3.5 font-bold text-xs sm:text-sm border-b-2 border-transparent text-[#A3957E] hover:text-white whitespace-nowrap cursor-pointer">
+                    2. Cơ Cấu Giải Thưởng & Ảnh
+                </button>
+                <button onclick="switchAdminTab('settings')" id="tabBtn-settings" class="admin-tab-btn px-4 py-3.5 font-bold text-xs sm:text-sm border-b-2 border-transparent text-[#A3957E] hover:text-white whitespace-nowrap cursor-pointer">
+                    3. Tiêu Đề Gala & Reset
+                </button>
+            </div>
+
+            <!-- Tab Content Area -->
+            <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
+                
+                <!-- TAB 1: QUẢN LÝ NGƯỜI THAM GIA -->
+                <div id="adminTab-participants" class="space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Form thêm hàng loạt -->
+                        <div class="lg:col-span-5 bg-[#190E10] p-4 rounded-2xl border border-[#D4AF37]/25 space-y-3">
+                            <h3 class="font-royal font-bold text-[#F9E596] text-base">Nhập Danh Sách Khách Mời</h3>
+                            <p class="text-xs text-[#C9BDA6] leading-relaxed">
+                                Dán danh sách từ Excel hoặc nhập mỗi người 1 dòng. Hỗ trợ định dạng <code class="bg-black/60 px-1.5 py-0.5 rounded text-[#F9E596]">Mã Số - Họ Tên</code> hoặc chỉ nhập <code class="bg-black/60 px-1.5 py-0.5 rounded text-[#F9E596]">Họ Tên</code>.
+                            </p>
+                            <textarea id="bulkParticipantsInput" rows="8" placeholder="VIP001 - Nguyễn Minh Tuấn&#10;VIP002 - Trần Thị Thu Hà&#10;Lê Hoàng Nam&#10;..." class="w-full rounded-xl bg-[#0B0708] border border-[#D4AF37]/30 p-3 text-sm text-white focus:outline-none focus:border-[#D4AF37]"></textarea>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="addBulkParticipants(false)" class="btn-royal-gold flex-1 py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm cursor-pointer">
+                                    + Thêm vào danh sách
+                                </button>
+                                <button onclick="addBulkParticipants(true)" class="btn-royal-outline py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm cursor-pointer" title="Xóa danh sách cũ và thay bằng danh sách mới">
+                                    Thay thế toàn bộ
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Bảng danh sách hiện tại -->
+                        <div class="lg:col-span-7 bg-[#190E10] p-4 rounded-2xl border border-[#D4AF37]/25 flex flex-col">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <h3 class="font-royal font-bold text-white text-base">
+                                    Danh Sách Hiện Tại (<span id="adminParticipantCount" class="text-[#F9E596]">0</span>)
+                                </h3>
+                                <div class="flex items-center gap-2">
+                                    <input type="text" id="searchParticipantInput" oninput="renderAdminParticipants()" placeholder="Tìm tên hoặc mã..." class="px-3 py-1.5 rounded-lg bg-[#0B0708] border border-[#D4AF37]/30 text-xs text-white focus:outline-none focus:border-[#D4AF37]">
+                                    <button onclick="resetAllParticipantStatuses()" class="btn-royal-outline px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+                                        Khôi phục lượt
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="overflow-y-auto max-h-[340px] border border-[#D4AF37]/20 rounded-xl">
+                                <table class="w-full text-left text-xs sm:text-sm">
+                                    <thead class="bg-[#0E0708] text-[#D4AF37] sticky top-0">
+                                        <tr>
+                                            <th class="p-2.5">STT</th>
+                                            <th class="p-2.5">Mã</th>
+                                            <th class="p-2.5">Họ và Tên</th>
+                                            <th class="p-2.5">Trạng thái</th>
+                                            <th class="p-2.5 text-right">Thao tác</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminParticipantTableBody" class="divide-y divide-[#D4AF37]/15">
+                                        <!-- Render bằng JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: CƠ CẤU GIẢI THƯỞNG -->
+                <div id="adminTab-prizes" class="hidden space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-royal font-bold text-[#F9E596] text-base">Thiết Lập Cơ Cấu Giải Thưởng</h3>
+                            <p class="text-xs text-[#B8A98E]">Thứ tự quay đi từ số nhỏ đến lớn (Ví dụ: 1 = Giải Ba quay trước, 4 = Giải Đặc Biệt quay sau cùng).</p>
+                        </div>
+                        <button onclick="addNewPrizeItem()" class="btn-royal-gold px-4 py-2 rounded-xl font-bold text-xs sm:text-sm cursor-pointer">
+                            + Thêm Hạng Giải Mới
+                        </button>
+                    </div>
+
+                    <div id="adminPrizesList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Render bằng JS -->
+                    </div>
+                </div>
+
+                <!-- TAB 3: CÀI ĐẶT CHUNG & RESET -->
+                <div id="adminTab-settings" class="hidden space-y-6 max-w-3xl">
+                    <!-- TÙY CHỈNH LOGO CÔNG TY & THƯƠNG HIỆU -->
+                    <div class="bg-[#190E10] p-5 rounded-2xl border border-[#D4AF37]/25 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-royal font-bold text-[#F9E596] text-base">Logo Công Ty & Tên Thương Hiệu</h3>
+                                <p class="text-xs text-[#C9BDA6] mt-0.5">Thay thế biểu tượng vương miện góc trái bằng Logo chính thức của công ty bạn.</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="btn-royal-gold px-4 py-2 rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
+                                    <span>🏢 Tải Logo Công Ty</span>
+                                    <input type="file" accept="image/*" onchange="handleCompanyLogoUpload(event)" class="hidden">
+                                </label>
+                                <button type="button" onclick="removeCompanyLogo()" id="btnRemoveCompanyLogo" class="hidden btn-royal-outline px-3 py-2 rounded-xl text-xs font-bold text-rose-300 border-rose-500/40 cursor-pointer">
+                                    Xóa Logo
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-center gap-4 bg-[#0E0708] p-3.5 rounded-xl border border-[#D4AF37]/20">
+                            <div class="w-16 h-16 rounded-xl bg-[#14070A] border border-[#D4AF37]/50 flex items-center justify-center overflow-hidden flex-shrink-0">
+                                <img id="adminLogoPreviewImg" src="" alt="Preview Logo" class="hidden w-full h-full object-contain p-1.5">
+                                <span id="adminLogoPreviewFallback" class="text-2xl">👑</span>
+                            </div>
+                            <div class="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-[#C9BDA6] mb-1">Tên Công Ty / Thương Hiệu (cạnh Logo)</label>
+                                    <input type="text" id="settingBrandTitle" placeholder="VD: TẬP ĐOÀN ABC" class="w-full px-3 py-2 rounded-lg bg-[#0B0708] border border-[#D4AF37]/30 text-white text-xs font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-[#C9BDA6] mb-1">Slogan nhỏ dưới tên công ty</label>
+                                    <input type="text" id="settingBrandSubtitle" placeholder="VD: Đêm Tiệc Tri Ân & Vinh Danh" class="w-full px-3 py-2 rounded-lg bg-[#0B0708] border border-[#D4AF37]/30 text-white text-xs">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#190E10] p-5 rounded-2xl border border-[#D4AF37]/25 space-y-4">
+                        <h3 class="font-royal font-bold text-[#F9E596] text-base">Tùy Chỉnh Chữ Tiêu Đề Sân Khấu</h3>
+                        <div>
+                            <label class="block text-xs font-bold text-[#C9BDA6] mb-1">Dòng phụ đề phía trên</label>
+                            <input type="text" id="settingEventSubtitle" class="w-full px-4 py-2.5 rounded-xl bg-[#0B0708] border border-[#D4AF37]/30 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#C9BDA6] mb-1">Tiêu đề chính khổ lớn trên sân khấu</label>
+                            <input type="text" id="settingEventTitle" class="w-full px-4 py-2.5 rounded-xl bg-[#0B0708] border border-[#D4AF37]/30 text-white font-bold">
+                        </div>
+                        <div class="flex items-center gap-3 pt-1">
+                            <input type="checkbox" id="settingAllowDuplicateWin" class="w-4 h-4 rounded accent-[#D4AF37]">
+                            <label for="settingAllowDuplicateWin" class="text-sm text-[#E5DEC9]">
+                                Cho phép một khách mời có thể trúng nhiều giải (Mặc định: Tắt)
+                            </label>
+                        </div>
+                        <button onclick="saveGeneralSettings()" class="btn-royal-gold px-6 py-2.5 rounded-xl font-bold text-sm cursor-pointer">
+                            Lưu Tất Cả Thiết Lập Chữ & Thương Hiệu
+                        </button>
+                    </div>
+
+                    <!-- TÙY CHỈNH HÌNH NỀN HÀO HÙNG / TẢI ẢNH RIÊNG -->
+                    <div class="bg-[#190E10] p-5 rounded-2xl border border-[#D4AF37]/25 space-y-4">
+                        <div>
+                            <h3 class="font-royal font-bold text-[#F9E596] text-base">Hình Nền Sân Khấu Hào Hùng & Đồng Đội</h3>
+                            <p class="text-xs text-[#C9BDA6] mt-0.5">Chọn mẫu nền nghệ thuật có sẵn hoặc tải lên hình ảnh thực tế của tập thể / sự kiện.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <button type="button" onclick="selectPresetBackground('unity_sunrise')" id="bgPreset-unity_sunrise" class="bg-preset-card group text-left rounded-xl overflow-hidden border-2 border-[#D4AF37] bg-[#0B0708] transition cursor-pointer">
+                                <div class="h-24 w-full overflow-hidden relative">
+                                    <img id="thumb-unity_sunrise" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" alt="Đỉnh Núi Bình Minh">
+                                </div>
+                                <div class="p-2.5">
+                                    <span class="text-xs font-bold text-[#F9E596] block">1. Đỉnh Cao Đồng Đội</span>
+                                    <span class="text-[11px] text-[#A3957E]">Nắm tay hướng bình minh</span>
+                                </div>
+                            </button>
+
+                            <button type="button" onclick="selectPresetBackground('torch_brotherhood')" id="bgPreset-torch_brotherhood" class="bg-preset-card group text-left rounded-xl overflow-hidden border-2 border-[#D4AF37]/25 bg-[#0B0708] transition cursor-pointer">
+                                <div class="h-24 w-full overflow-hidden relative">
+                                    <img id="thumb-torch_brotherhood" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" alt="Ngọn Lửa Khát Vọng">
+                                </div>
+                                <div class="p-2.5">
+                                    <span class="text-xs font-bold text-[#F9E596] block">2. Ngọn Lửa Khát Vọng</span>
+                                    <span class="text-[11px] text-[#A3957E]">Hào khí rực sáng vinh quang</span>
+                                </div>
+                            </button>
+
+                            <button type="button" onclick="selectPresetBackground('royal_velvet')" id="bgPreset-royal_velvet" class="bg-preset-card group text-left rounded-xl overflow-hidden border-2 border-[#D4AF37]/25 bg-[#0B0708] transition cursor-pointer">
+                                <div class="h-24 w-full overflow-hidden relative">
+                                    <img id="thumb-royal_velvet" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" alt="Đêm Tiệc Hoàng Gia">
+                                </div>
+                                <div class="p-2.5">
+                                    <span class="text-xs font-bold text-[#F9E596] block">3. Đêm Tiệc Hoàng Gia</span>
+                                    <span class="text-[11px] text-[#A3957E]">Đỏ nhung & Hào quang vàng</span>
+                                </div>
+                            </button>
+                        </div>
+
+                        <div class="pt-2 border-t border-[#D4AF37]/20 flex flex-wrap items-center gap-3">
+                            <label class="btn-royal-gold px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer inline-flex items-center gap-2">
+                                <span>🖼️ Tải Ảnh Nền Riêng Từ Máy Tính</span>
+                                <input type="file" accept="image/*" onchange="handleCustomBackgroundUpload(event)" class="hidden">
+                            </label>
+                            <span id="customBgStatus" class="text-xs text-[#B8A98E]">Đang sử dụng mẫu nền nghệ thuật mặc định</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#240B10]/60 p-5 rounded-2xl border border-rose-800/50 space-y-4">
+                        <h3 class="font-royal font-bold text-rose-300 text-base">Sao Lưu Dự Phòng & Quản Lý Dữ Liệu</h3>
+                        <p class="text-xs text-[#C9BDA6]">
+                            Dữ liệu đang được đồng bộ tự động lên máy chủ Firebase của bạn. Bạn cũng có thể tải file dự phòng về máy tính để phòng trường hợp hội trường mất mạng hoàn toàn.
+                        </p>
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="exportBackupJSON()" class="btn-royal-gold px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm cursor-pointer">
+                                💾 Tải File Dự Phòng (.json)
+                            </button>
+                            <label class="btn-royal-outline px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm cursor-pointer inline-flex items-center">
+                                📂 Khôi Phục Từ File (.json)
+                                <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                            </label>
+                        </div>
+                        <div class="pt-3 border-t border-rose-800/40 flex flex-wrap gap-3">
+                            <button onclick="resetDrawHistoryOnly()" class="px-4 py-2.5 rounded-xl bg-amber-700/80 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+                                🔄 Xóa lịch sử trúng giải (Quay lại từ đầu)
+                            </button>
+                            <button onclick="factoryResetAll()" class="px-4 py-2.5 rounded-xl bg-rose-800/80 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+                                ⚠️ Khôi phục dữ liệu mặc định ban đầu
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ADMIN PASSWORD LOGIN MODAL -->
+    <div id="adminLoginModal" class="hidden fixed inset-0 z-[65] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="royal-frame max-w-md w-full rounded-3xl p-6 sm:p-8 shadow-2xl text-white">
+            <div class="corner-ornament corner-tl"></div>
+            <div class="corner-ornament corner-tr"></div>
+            <div class="corner-ornament corner-bl"></div>
+            <div class="corner-ornament corner-br"></div>
+
+            <div class="text-center mb-5">
+                <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-[#F9E596] to-[#AA771C] flex items-center justify-center text-[#18070B] shadow-[0_0_25px_rgba(212,175,55,0.45)]">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                </div>
+                <span class="font-cinzel text-[11px] font-bold uppercase tracking-[0.25em] text-[#D4AF37]">Royal Security</span>
+                <h3 class="font-royal text-xl sm:text-2xl font-black text-[#F9E596] mt-0.5">Xác Thực Quản Trị Viên</h3>
+                <p class="text-xs text-[#C9BDA6] mt-1">Vui lòng nhập mật mã bảo vệ để truy cập phần cài đặt</p>
+            </div>
+
+            <form onsubmit="submitAdminLogin(event)" class="space-y-4">
+                <div class="relative">
+                    <input type="password" id="adminPasswordInput" placeholder="Nhập mật mã quản trị..." autocomplete="off"
+                        class="w-full px-4 py-3.5 pr-11 rounded-xl bg-[#0B0708] border border-[#D4AF37]/45 text-white placeholder-[#7A6F5D] focus:outline-none focus:border-[#F9E596] text-sm tracking-wider">
+                    <button type="button" onclick="toggleAdminPasswordVisibility()" title="Ẩn / Hiện mật mã"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-[#D4AF37] hover:text-[#F9E596] p-1 cursor-pointer">
+                        <svg id="eyeIconShow" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                        </svg>
+                        <svg id="eyeIconHide" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <p id="adminLoginError" class="hidden text-xs text-rose-400 font-semibold text-center">
+                    ⚠️ Mật mã không chính xác! Vui lòng thử lại.
+                </p>
+
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeAdminLoginModal()" class="btn-royal-outline px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer">
+                        Đóng
+                    </button>
+                    <button type="submit" class="btn-royal-gold px-6 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold uppercase tracking-wider cursor-pointer">
+                        Đăng Nhập
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CUSTOM CONFIRM DIALOG MODAL -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-[70] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="royal-frame max-w-md w-full rounded-2xl p-6 shadow-2xl text-white">
+            <h3 id="confirmModalTitle" class="font-royal text-lg font-bold text-[#F9E596] mb-2">Xác nhận thao tác</h3>
+            <p id="confirmModalMessage" class="text-sm text-[#E5DEC9] mb-6 leading-relaxed">Bạn có chắc chắn muốn thực hiện?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirmModalCancel" class="btn-royal-outline px-4 py-2 rounded-xl text-sm font-bold cursor-pointer">Hủy bỏ</button>
+                <button id="confirmModalOk" class="btn-royal-gold px-5 py-2 rounded-xl text-sm font-bold cursor-pointer">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // 0. NGHỆ THUẬT HÌNH NỀN HÀO HÙNG & ĐỒNG ĐỘI (HEROIC UNITY BACKDROPS)
+        // =========================================================================
+        function createHeroicBackgroundSvg(variant) {
+            let svg = '';
+            if (variant === 'unity_sunrise') {
+                // Bức tranh Silhouette Hào Hùng: Những người đồng đội nắm chặt tay nhau giơ cao trên đỉnh núi hướng về mặt trời bình minh rực rỡ
+                svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <radialGradient id="sunriseCore" cx="50%" cy="46%" r="58%">
+                            <stop offset="0%" stop-color="#FFF5C0"/>
+                            <stop offset="16%" stop-color="#F6C453"/>
+                            <stop offset="38%" stop-color="#9E2A2B"/>
+                            <stop offset="68%" stop-color="#3B0910"/>
+                            <stop offset="100%" stop-color="#090506"/>
+                        </radialGradient>
+                        <linearGradient id="mountainBack" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#290B10"/>
+                            <stop offset="100%" stop-color="#0A0506"/>
+                        </linearGradient>
+                        <linearGradient id="summitFront" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#140709"/>
+                            <stop offset="100%" stop-color="#050304"/>
+                        </linearGradient>
+                        <filter id="sunGlow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur stdDeviation="28" result="blur"/>
+                            <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+                        </filter>
+                    </defs>
+
+                    <!-- Bầu trời bình minh rực lửa -->
+                    <rect width="1920" height="1080" fill="url(#sunriseCore)"/>
+
+                    <!-- Hào quang mặt trời trung tâm -->
+                    <circle cx="960" cy="495" r="240" fill="#F9E596" opacity="0.22" filter="url(#sunGlow)"/>
+                    <circle cx="960" cy="495" r="135" fill="#FFF8D6" opacity="0.55" filter="url(#sunGlow)"/>
+                    <circle cx="960" cy="495" r="78" fill="#FFFDF2" opacity="0.9"/>
+
+                    <!-- Dãy núi trùng điệp phía xa -->
+                    <path d="M0 820 L240 610 L490 730 L760 560 L960 640 L1180 545 L1460 725 L1710 595 L1920 790 L1920 1080 L0 1080 Z" fill="url(#mountainBack)" opacity="0.78"/>
+                    <path d="M0 890 L350 690 L680 810 L960 660 L1260 805 L1610 675 L1920 870 L1920 1080 L0 1080 Z" fill="#180709" opacity="0.9"/>
+
+                    <!-- Đỉnh núi vinh quang ở tiền cảnh -->
+                    <path d="M220 1080 L580 835 L770 765 L960 742 L1150 765 L1340 835 L1700 1080 Z" fill="url(#summitFront)"/>
+                    <!-- Viền ánh sáng vàng hắt lên mép đỉnh núi -->
+                    <path d="M580 835 L770 765 L960 742 L1150 765 L1340 835" fill="none" stroke="#F6C453" stroke-width="3" opacity="0.65"/>
+
+                    <!-- NHÓM 5 ĐỒNG ĐỘI NẮM CHẶT TAY NHAU GIƠ CAO HƯỚNG VỀ MẶT TRỜI -->
+                    <g fill="#080405" stroke="#F6C453" stroke-width="1.2" stroke-opacity="0.45">
+                        <!-- Người số 1 (Trái ngoài) -->
+                        <circle cx="755" cy="642" r="19"/>
+                        <path d="M725 775 L734 676 Q755 664 776 676 L786 775 Z"/>
+                        <!-- Tay trái giơ cao nắm cờ / vươn lên -->
+                        <path d="M734 680 L692 608 L705 600 L744 670 Z"/>
+                        <!-- Tay phải nối sang người số 2 -->
+                        <path d="M774 680 L806 604 L819 610 L785 688 Z"/>
+
+                        <!-- Người số 2 (Trái trong) -->
+                        <circle cx="855" cy="624" r="20"/>
+                        <path d="M824 762 L833 658 Q855 646 877 658 L887 762 Z"/>
+                        <!-- Tay trái giơ cao nắm chặt tay người 1 -->
+                        <path d="M833 662 L804 604 L817 598 L845 656 Z"/>
+                        <!-- Tay phải giơ cao nắm chặt tay thủ lĩnh trung tâm -->
+                        <path d="M875 662 L908 584 L922 590 L887 670 Z"/>
+
+                        <!-- Người số 3 (Trung tâm - Cao nhất, vươn tay đầy khí thế) -->
+                        <circle cx="960" cy="606" r="22"/>
+                        <path d="M926 752 L936 642 Q960 628 984 642 L995 752 Z"/>
+                        <!-- Hai cánh tay giơ cao hình chữ V kết nối đồng đội -->
+                        <path d="M936 646 L906 584 L920 578 L949 640 Z"/>
+                        <path d="M984 646 L1014 584 L1000 578 L971 640 Z"/>
+
+                        <!-- Người số 4 (Phải trong) -->
+                        <circle cx="1065" cy="624" r="20"/>
+                        <path d="M1033 762 L1043 658 Q1065 646 1087 658 L1096 762 Z"/>
+                        <!-- Tay trái nối với người trung tâm -->
+                        <path d="M1045 662 L1012 584 L998 590 L1033 670 Z"/>
+                        <!-- Tay phải nối với người số 5 -->
+                        <path d="M1087 662 L1116 604 L1103 598 L1075 656 Z"/>
+
+                        <!-- Người số 5 (Phải ngoài) -->
+                        <circle cx="1165" cy="642" r="19"/>
+                        <path d="M1134 775 L1144 676 Q1165 664 1186 676 L1195 775 Z"/>
+                        <!-- Tay trái nối với người số 4 -->
+                        <path d="M1146 680 L1114 604 L1101 610 L1135 688 Z"/>
+                        <!-- Tay phải giơ cao -->
+                        <path d="M1186 680 L1228 608 L1215 600 L1176 670 Z"/>
+                    </g>
+
+                    <!-- Các điểm sáng giao thoa tại những bàn tay nắm chặt -->
+                    <circle cx="811" cy="603" r="10" fill="#FFF8D6" opacity="0.85" filter="url(#sunGlow)"/>
+                    <circle cx="913" cy="583" r="12" fill="#FFF8D6" opacity="0.9" filter="url(#sunGlow)"/>
+                    <circle cx="1007" cy="583" r="12" fill="#FFF8D6" opacity="0.9" filter="url(#sunGlow)"/>
+                    <circle cx="1109" cy="603" r="10" fill="#FFF8D6" opacity="0.85" filter="url(#sunGlow)"/>
+                </svg>`;
+            } else if (variant === 'torch_brotherhood') {
+                // Ngọn lửa khát vọng & Khải hoàn môn ánh kim
+                svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <radialGradient id="fireSky" cx="50%" cy="55%" r="65%">
+                            <stop offset="0%" stop-color="#F59E0B"/>
+                            <stop offset="28%" stop-color="#881337"/>
+                            <stop offset="68%" stop-color="#2A060E"/>
+                            <stop offset="100%" stop-color="#070405"/>
+                        </radialGradient>
+                    </defs>
+                    <rect width="1920" height="1080" fill="url(#fireSky)"/>
+                    <!-- Vòng hào quang khải hoàn -->
+                    <circle cx="960" cy="540" r="340" fill="none" stroke="#F9E596" stroke-width="2" opacity="0.28" stroke-dasharray="14 10"/>
+                    <circle cx="960" cy="540" r="270" fill="none" stroke="#D4AF37" stroke-width="4" opacity="0.35"/>
+                    <!-- Ngọn đuốc rực sáng trung tâm -->
+                    <path d="M960 280 C1025 380 1045 455 960 520 C875 455 895 380 960 280 Z" fill="#FDE68A" opacity="0.45"/>
+                    <path d="M960 330 C1005 400 1015 450 960 500 C905 450 915 400 960 330 Z" fill="#FFFBEB" opacity="0.75"/>
+                    <!-- Khán đài đồng đội vươn tay -->
+                    <path d="M0 1080 L0 860 Q480 790 960 770 Q1440 790 1920 860 L1920 1080 Z" fill="#090506"/>
+                </svg>`;
+            } else {
+                // Đêm tiệc Hoàng gia cổ điển
+                svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <radialGradient id="velvetClassic" cx="50%" cy="35%" r="70%">
+                            <stop offset="0%" stop-color="#450A17"/>
+                            <stop offset="55%" stop-color="#1A050A"/>
+                            <stop offset="100%" stop-color="#060404"/>
+                        </radialGradient>
+                    </defs>
+                    <rect width="1920" height="1080" fill="url(#velvetClassic)"/>
+                    <circle cx="960" cy="420" r="420" fill="#D4AF37" opacity="0.06"/>
+                </svg>`;
+            }
+            return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+        }
+
+        // =========================================================================
+        // 3. QUẢN LÝ DỮ LIỆU & ĐỒNG BỘ ĐÁM MÂY THỜI GIAN THỰC (CLOUD SYNC)
+        // =========================================================================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'luckydraw-ed098-live';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+            apiKey: "AIzaSyBwaBobnzjxQx4wJLPot3tC2faxMFa5cxA",
+            authDomain: "luckydraw-ed098.firebaseapp.com",
+            projectId: "luckydraw-ed098",
+            storageBucket: "luckydraw-ed098.firebasestorage.app",
+            messagingSenderId: "472667984788",
+            appId: "1:472667984788:web:469d7faeee1b5dc431f581",
+            measurementId: "G-HJ7WD5NL96"
+        };
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let cloudDocRef = null;
+        let isRemoteUpdate = false;
+
+        function generateDefaultParticipants(totalCount = 150) {
+            const lastNames = ["Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Vũ", "Đặng", "Bùi", "Đỗ", "Ngô", "Dương", "Lý", "Trịnh", "Đinh", "Mai", "Phan", "Võ", "Trương", "Lâm", "Châu"];
+            const middleNames = ["Minh", "Thị Thu", "Hoàng", "Thị Lan", "Văn", "Thị Mai", "Quốc", "Thanh", "Mạnh", "Thị Kim", "Quang", "Thị Hồng", "Xuân", "Thị Bích", "Văn", "Thị Tuyết", "Tấn", "Mỹ", "Hữu", "Gia"];
+            const firstNames = ["Tuấn", "Hà", "Nam", "Anh", "Đức", "Phương", "Bảo", "Thảo", "Hùng", "Ngân", "Khải", "Nhung", "Trường", "Ngọc", "Thành", "Mai", "Phát", "Linh", "Phước", "Trúc", "Huy", "Như", "Diệp", "Lợi", "Yến", "Triết", "Trang", "Khoa", "Trân", "Long"];
+
+            const list = [];
+            for (let i = 1; i <= totalCount; i++) {
+                const code = "NV" + String(i).padStart(4, "0");
+                const ln = lastNames[(i * 3) % lastNames.length];
+                const mn = middleNames[(i * 7) % middleNames.length];
+                const fn = firstNames[(i * 11) % firstNames.length];
+                list.push(`${code} - ${ln} ${mn} ${fn}`);
+            }
+            return list;
+        }
+
+        const DEFAULT_PARTICIPANTS_RAW = generateDefaultParticipants(150);
+
+        function getDefaultState() {
+            return {
+                settings: {
+                    companyLogo: "",
+                    brandTitle: "ROYAL GALA NIGHT",
+                    brandSubtitle: "Đêm Tiệc Tri Ân & Vinh Danh",
+                    eventTitle: "GALA DINNER & ROYAL LUCKY DRAW",
+                    eventSubtitle: "CHƯƠNG TRÌNH TRI ÂN & MAY MẮN THƯỢNG LƯU",
+                    allowDuplicateWin: false,
+                    bgPreset: "unity_sunrise",
+                    customBgImage: ""
+                },
+                prizes: [
+                    {
+                        id: "prize_lucky",
+                        name: "GIẢI MAY MẮN",
+                        reward: "Quà Tặng May Mắn",
+                        quantity: 100,
+                        order: 1,
+                        image: createLuxuryPrizeSvg('lucky')
+                    },
+                    {
+                        id: "prize_gratitude",
+                        name: "GIẢI TRI ÂN",
+                        reward: "Quà Tặng Tri Ân",
+                        quantity: 15,
+                        order: 2,
+                        image: createLuxuryPrizeSvg('gratitude')
+                    },
+                    {
+                        id: "prize_consolation",
+                        name: "GIẢI KHUYẾN KHÍCH",
+                        reward: "Quà Tặng Khuyến Khích",
+                        quantity: 10,
+                        order: 3,
+                        image: createLuxuryPrizeSvg('consolation')
+                    },
+                    {
+                        id: "prize_3",
+                        name: "GIẢI BA",
+                        reward: "2.000.000 VNĐ",
+                        quantity: 5,
+                        order: 4,
+                        image: createLuxuryPrizeSvg('third')
+                    },
+                    {
+                        id: "prize_2",
+                        name: "GIẢI NHÌ",
+                        reward: "5.000.000 VNĐ",
+                        quantity: 3,
+                        order: 5,
+                        image: createLuxuryPrizeSvg('second')
+                    },
+                    {
+                        id: "prize_1",
+                        name: "GIẢI NHẤT",
+                        reward: "10.000.000 VNĐ",
+                        quantity: 2,
+                        order: 6,
+                        image: createLuxuryPrizeSvg('first')
+                    },
+                    {
+                        id: "prize_special",
+                        name: "GIẢI ĐẶC BIỆT",
+                        reward: "Xe máy Honda SH",
+                        quantity: 1,
+                        order: 7,
+                        image: createLuxuryPrizeSvg('special')
+                    }
+                ],
+                participants: DEFAULT_PARTICIPANTS_RAW.map((line, idx) => parseParticipantLine(line, idx)),
+                winners: []
+            };
+        }
+
+        function createLuxuryPrizeSvg(tier) {
+            const configs = {
+                special: { title: "SPECIAL", label: "HONDA SH", color1: "#FFF3B0", color2: "#D4AF37", icon: "👑" },
+                first: { title: "FIRST", label: "10.000.000đ", color1: "#FDE68A", color2: "#F59E0B", icon: "🏆" },
+                second: { title: "SECOND", label: "5.000.000đ", color1: "#F3E8FF", color2: "#C084FC", icon: "💎" },
+                third: { title: "THIRD", label: "2.000.000đ", color1: "#E0F2FE", color2: "#38BDF8", icon: "🎖️" },
+                consolation: { title: "BONUS", label: "KHUYẾN KHÍCH", color1: "#DCFCE7", color2: "#34D399", icon: "🎁" },
+                gratitude: { title: "GRATITUDE", label: "TRI ÂN", color1: "#FFE4E6", color2: "#FB7185", icon: "✨" },
+                lucky: { title: "LUCKY", label: "MAY MẮN", color1: "#FEF3C7", color2: "#FBBF24", icon: "🍀" }
+            };
+            const c = configs[tier] || configs.lucky;
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+                <defs>
+                    <radialGradient id="g_${tier}" cx="50%" cy="45%" r="60%">
+                        <stop offset="0%" stop-color="#2D161A"/>
+                        <stop offset="100%" stop-color="#0B0607"/>
+                    </radialGradient>
+                </defs>
+                <rect width="400" height="300" rx="20" fill="url(#g_${tier})"/>
+                <circle cx="200" cy="120" r="76" fill="none" stroke="${c.color2}" stroke-width="2.5" stroke-dasharray="8 6" opacity="0.6"/>
+                <circle cx="200" cy="120" r="62" fill="${c.color2}" fill-opacity="0.14" stroke="${c.color1}" stroke-width="2"/>
+                <text x="200" y="138" font-size="56" text-anchor="middle">${c.icon}</text>
+                <text x="200" y="222" font-family="sans-serif" font-weight="900" font-size="22" fill="${c.color1}" text-anchor="middle" letter-spacing="3">${c.label}</text>
+                <text x="200" y="250" font-family="sans-serif" font-weight="700" font-size="12" fill="#D4AF37" text-anchor="middle" letter-spacing="5">${c.title} PRIZE</text>
+            </svg>`;
+            return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+        }
+
+        function formatEmployeeCode6(rawCode, fallbackNum = 1) {
+            let cleaned = (rawCode || '').toString().trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (!cleaned) {
+                cleaned = 'NV' + String(fallbackNum).padStart(4, '0');
+            }
+            if (cleaned.length < 6) {
+                cleaned = cleaned.padEnd(6, '0');
+            } else if (cleaned.length > 6) {
+                cleaned = cleaned.slice(0, 6);
+            }
+            return cleaned;
+        }
+
+        function parseParticipantLine(line, index = 0) {
+            const parts = line.split(/\s*[-–—|\t]\s*/);
+            let rawCode = "";
+            let name = "";
+            if (parts.length >= 2) {
+                rawCode = parts[0].trim();
+                name = parts.slice(1).join(" - ").trim();
+            } else {
+                name = line.trim();
+            }
+            const code = formatEmployeeCode6(rawCode, index + 1);
+            return {
+                id: "p_" + Date.now() + "_" + index + "_" + Math.random().toString(36).slice(2, 6),
+                code,
+                name: name || ("Khách mời #" + (index + 1)),
+                status: 'eligible'
+            };
+        }
+
+        let appState = getDefaultState();
+        let activePrizeId = null;
+        let turnState = 'IDLE'; // 'IDLE' | 'SPINNING' | 'DECISION' | 'NEXT_READY'
+        let currentCandidate = null;
+        let spinInterval = null;
+        let soundEnabled = true;
+
+        async function initCloudSync() {
+            if (!firebaseConfig) {
+                console.warn("Chưa có cấu hình máy chủ đám mây, chạy ở chế độ phiên cục bộ.");
+                activePrizeId = autoSelectInitialPrize();
+                renderStage();
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) return;
+
+                // Đường dẫn lưu trữ dữ liệu công khai dùng chung cho toàn bộ các máy & IP
+                cloudDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'gala_state', 'live_session');
+
+                onSnapshot(cloudDocRef, (snapshot) => {
+                    if (snapshot.exists()) {
+                        const remoteData = snapshot.data();
+                        if (remoteData && remoteData.payload) {
+                            try {
+                                const parsed = JSON.parse(remoteData.payload);
+                                if (parsed && Array.isArray(parsed.prizes) && Array.isArray(parsed.participants)) {
+                                    isRemoteUpdate = true;
+                                    appState = parsed;
+                                    if (!activePrizeId || !appState.prizes.some(p => p.id === activePrizeId)) {
+                                        activePrizeId = autoSelectInitialPrize();
+                                    }
+                                    renderStage();
+                                    if (!document.getElementById('adminModal').classList.contains('hidden')) {
+                                        renderAdminParticipants();
+                                        renderAdminPrizes();
+                                    }
+                                    if (!document.getElementById('honorModal').classList.contains('hidden')) {
+                                        renderHonorList();
+                                    }
+                                    isRemoteUpdate = false;
+                                }
+                            } catch (parseErr) {
+                                console.error("Lỗi giải mã dữ liệu đồng bộ:", parseErr);
+                            }
+                        }
+                    } else {
+                        // Khởi tạo dữ liệu mặc định lên đám mây nếu là lần đầu mở
+                        saveState(appState);
+                    }
+                }, (error) => {
+                    console.error("Lỗi kết nối đồng bộ thời gian thực:", error);
+                    showToast("Đang gặp gián đoạn kết nối đồng bộ!", "error");
+                });
+
+                activePrizeId = autoSelectInitialPrize();
+                renderStage();
+                showToast("Đã bật đồng bộ dữ liệu trực tuyến đa thiết bị!", "success");
+            } catch (err) {
+                console.error("Lỗi khởi tạo đồng bộ:", err);
+                activePrizeId = autoSelectInitialPrize();
+                renderStage();
+            }
+        }
+
+        async function saveState(stateToSave = appState) {
+            if (isRemoteUpdate) return;
+            if (!currentUser || !cloudDocRef) return;
+            try {
+                await setDoc(cloudDocRef, {
+                    payload: JSON.stringify(stateToSave),
+                    updatedAt: Date.now()
+                });
+            } catch (e) {
+                console.error("Lỗi lưu dữ liệu lên đám mây:", e);
+                showToast("Không thể đồng bộ dữ liệu (kiểm tra dung lượng ảnh tải lên)!", "error");
+            }
+        }
+
+        // =========================================================================
+        // 4. ÂM THANH CHUÔNG PHA LÊ & KHẢI HOÀN WEB AUDIO API
+        // =========================================================================
+        let audioCtx = null;
+
+        function ensureAudioContext() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playCrystalTick(progressRatio = 0.5) {
+            if (!soundEnabled) return;
+            try {
+                ensureAudioContext();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                const freq = 660 + (1 - progressRatio) * 340;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                
+                gain.gain.setValueAtTime(0.11, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.08);
+            } catch (e) {}
+        }
+
+        function playRoyalFanfare() {
+            if (!soundEnabled) return;
+            try {
+                ensureAudioContext();
+                // Hợp âm khải hoàn hoàng gia (C5 - E5 - G5 - B5 - C6)
+                const notes = [523.25, 659.25, 783.99, 987.77, 1046.50];
+                const times = [0, 0.14, 0.28, 0.42, 0.58];
+                const durations = [0.4, 0.4, 0.4, 0.45, 1.1];
+
+                notes.forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + times[i]);
+
+                    gain.gain.setValueAtTime(0.16, audioCtx.currentTime + times[i]);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + times[i] + durations[i]);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(audioCtx.currentTime + times[i]);
+                    osc.stop(audioCtx.currentTime + times[i] + durations[i]);
+                });
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('iconSoundOn').classList.toggle('hidden', !soundEnabled);
+            document.getElementById('iconSoundOff').classList.toggle('hidden', soundEnabled);
+            showToast(soundEnabled ? "Đã bật âm thanh pha lê hoàng gia" : "Đã tắt âm thanh", "info");
+        }
+
+        function toggleFullscreen() {
+            const docEl = document.documentElement;
+            const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+
+            if (!isFullscreen) {
+                const requestFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen;
+                if (requestFs) {
+                    requestFs.call(docEl).catch(() => {
+                        showToast("Trình duyệt đang giới hạn khung nhúng, hãy nhấn F11 để mở toàn màn hình!", "warning");
+                    });
+                }
+            } else {
+                const exitFs = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+                if (exitFs) {
+                    exitFs.call(document).catch(() => {});
+                }
+            }
+        }
+
+        function updateFullscreenIcons() {
+            const isFullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+            const enterIcon = document.getElementById('iconEnterFullscreen');
+            const exitIcon = document.getElementById('iconExitFullscreen');
+            if (enterIcon) enterIcon.classList.toggle('hidden', isFullscreen);
+            if (exitIcon) exitIcon.classList.toggle('hidden', !isFullscreen);
+        }
+
+        document.addEventListener('fullscreenchange', updateFullscreenIcons);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenIcons);
+
+        // =========================================================================
+        // 5. LOGIC ĐIỀU KHIỂN SÂN KHẤU & LƯỢT QUAY
+        // =========================================================================
+        function getSortedPrizes() {
+            return [...appState.prizes].sort((a, b) => Number(a.order) - Number(b.order));
+        }
+
+        function getPrizeDrawnCount(prizeId) {
+            return appState.winners.filter(w => w.prizeId === prizeId).length;
+        }
+
+        function getEligibleParticipants() {
+            if (appState.settings.allowDuplicateWin) {
+                return appState.participants.filter(p => p.status !== 'removed');
+            }
+            return appState.participants.filter(p => p.status === 'eligible');
+        }
+
+        function autoSelectInitialPrize() {
+            const sorted = getSortedPrizes();
+            if (sorted.length === 0) return null;
+            const nextAvailable = sorted.find(p => getPrizeDrawnCount(p.id) < Number(p.quantity));
+            return nextAvailable ? nextAvailable.id : sorted[sorted.length - 1].id;
+        }
+
+        function selectPrize(prizeId) {
+            if (turnState === 'SPINNING') return;
+            if (turnState === 'DECISION') {
+                showToast("Vui lòng Xác nhận hoặc Hủy lượt người vừa quay trước khi đổi giải!", "warning");
+                return;
+            }
+            activePrizeId = prizeId;
+            turnState = 'IDLE';
+            currentCandidate = null;
+            resetSlotDisplayToReady();
+            renderStage();
+        }
+
+        function resetSlotDisplayToReady() {
+            const slotBoard = document.getElementById('slotBoard');
+            const nameDisplay = document.getElementById('slotNameDisplay');
+            const codeBadge = document.getElementById('slotCodeBadge');
+            const subInfo = document.getElementById('slotSubInfo');
+            const charBoxes = document.querySelectorAll('#codeSlotsContainer .code-char-box');
+
+            if (slotBoard) slotBoard.classList.remove('winner-highlight');
+            if (codeBadge) {
+                codeBadge.textContent = "MÃ SỐ NHÂN VIÊN MAY MẮN";
+                codeBadge.classList.remove('hidden');
+            }
+            charBoxes.forEach(box => {
+                box.textContent = "★";
+                box.classList.remove('rolling-text', 'code-char-locked');
+            });
+            if (nameDisplay) {
+                nameDisplay.classList.add('hidden');
+                nameDisplay.textContent = "";
+            }
+            if (subInfo) {
+                subInfo.innerHTML = 'Nhấn nút <span class="text-[#F9E596] font-semibold">"KHỞI ĐỘNG VÒNG QUAY"</span> bên dưới để tìm mã nhân viên trúng giải';
+            }
+        }
+
+        function applyStageBackground() {
+            const bgEl = document.getElementById('heroicStageBg');
+            if (!bgEl) return;
+            const preset = appState.settings.bgPreset || 'unity_sunrise';
+            if (preset === 'custom' && appState.settings.customBgImage) {
+                bgEl.style.backgroundImage = `url("${appState.settings.customBgImage}")`;
+            } else {
+                bgEl.style.backgroundImage = `url("${createHeroicBackgroundSvg(preset === 'custom' ? 'unity_sunrise' : preset)}")`;
+            }
+        }
+
+        function renderStage() {
+            applyStageBackground();
+            document.getElementById('displayEventTitle').textContent = appState.settings.eventTitle || "GALA DINNER & ROYAL LUCKY DRAW";
+            document.getElementById('displayEventSubtitle').textContent = appState.settings.eventSubtitle || "";
+            document.getElementById('displayBrandTitle').textContent = appState.settings.brandTitle || "ROYAL GALA NIGHT";
+            document.getElementById('displayBrandSubtitle').textContent = appState.settings.brandSubtitle || "Đêm Tiệc Tri Ân & Vinh Danh";
+
+            // Cập nhật Logo Công Ty hoặc Vương miện mặc định
+            const logoImg = document.getElementById('headerCompanyLogoImg');
+            const crownIcon = document.getElementById('defaultCrownIcon');
+            if (appState.settings.companyLogo) {
+                logoImg.src = appState.settings.companyLogo;
+                logoImg.classList.remove('hidden');
+                crownIcon.classList.add('hidden');
+            } else {
+                logoImg.src = "";
+                logoImg.classList.add('hidden');
+                crownIcon.classList.remove('hidden');
+            }
+
+            const sortedPrizes = getSortedPrizes();
+            if (!activePrizeId || !sortedPrizes.some(p => p.id === activePrizeId)) {
+                activePrizeId = autoSelectInitialPrize();
+            }
+
+            // Render thẻ bài chọn giải thưởng
+            const selectorBar = document.getElementById('prizeSelectorBar');
+            selectorBar.innerHTML = sortedPrizes.map(prize => {
+                const drawn = getPrizeDrawnCount(prize.id);
+                const total = Number(prize.quantity);
+                const isCompleted = drawn >= total;
+                const isActive = prize.id === activePrizeId;
+
+                let btnClasses = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold tracking-wider uppercase transition-all flex items-center gap-2.5 border cursor-pointer ";
+                if (isActive) {
+                    btnClasses += "bg-gradient-to-r from-[#F9E596] via-[#D4AF37] to-[#AA771C] text-[#140804] border-[#FFF3B0] shadow-[0_0_25px_rgba(212,175,55,0.45)] scale-105";
+                } else if (isCompleted) {
+                    btnClasses += "bg-[#140B0D]/80 text-emerald-300/90 border-emerald-500/40 hover:border-emerald-400";
+                } else {
+                    btnClasses += "bg-[#140B0D]/80 text-[#E5DEC9] border-[#D4AF37]/30 hover:border-[#D4AF37] hover:bg-[#221114]";
+                }
+
+                return `
+                    <button onclick="selectPrize('${prize.id}')" class="${btnClasses}">
+                        <span class="font-cinzel">${prize.name}</span>
+                        <span class="px-2 py-0.5 rounded-md text-xs font-extrabold ${isActive ? 'bg-[#18070B] text-[#F9E596]' : 'bg-black/60 text-[#D4AF37] border border-[#D4AF37]/30'}">
+                            ${drawn}/${total}
+                        </span>
+                        ${isCompleted ? '<span class="text-emerald-400">✦</span>' : ''}
+                    </button>
+                `;
+            }).join('');
+
+            // Render thông tin giải thưởng đang chọn
+            const currentPrize = sortedPrizes.find(p => p.id === activePrizeId);
+            const eligibleList = getEligibleParticipants();
+            document.getElementById('eligibleCountText').textContent = eligibleList.length;
+
+            if (currentPrize) {
+                const drawn = getPrizeDrawnCount(currentPrize.id);
+                const total = Number(currentPrize.quantity);
+                const remain = Math.max(0, total - drawn);
+
+                document.getElementById('stagePrizeImage').src = currentPrize.image || createLuxuryPrizeSvg('third');
+                document.getElementById('stagePrizeName').textContent = currentPrize.name;
+                document.getElementById('stagePrizeReward').textContent = currentPrize.reward;
+                document.getElementById('stagePrizeDrawnCount').textContent = `${drawn}/${total}`;
+                document.getElementById('stagePrizeRemainCount').textContent = remain;
+
+                const completedOverlay = document.getElementById('prizeCompletedOverlay');
+                const btnStartSpin = document.getElementById('btnStartSpin');
+
+                if (remain <= 0 && turnState === 'IDLE') {
+                    completedOverlay.classList.remove('hidden');
+                    btnStartSpin.disabled = true;
+                    btnStartSpin.classList.add('opacity-40', 'cursor-not-allowed');
+                } else {
+                    completedOverlay.classList.add('hidden');
+                    btnStartSpin.disabled = false;
+                    btnStartSpin.classList.remove('opacity-40', 'cursor-not-allowed');
+                }
+            }
+
+            // Điều khiển hiển thị cụm nút theo trạng thái
+            document.getElementById('controlsIdle').classList.toggle('hidden', turnState !== 'IDLE');
+            document.getElementById('controlsSpinning').classList.toggle('hidden', turnState !== 'SPINNING');
+            document.getElementById('controlsDecision').classList.toggle('hidden', turnState !== 'DECISION');
+            document.getElementById('controlsNext').classList.toggle('hidden', turnState !== 'NEXT_READY');
+
+            // Cập nhật Footer & Badge Vinh danh
+            document.getElementById('badgeWinnerCount').textContent = appState.winners.length;
+            document.getElementById('footerTotalParticipants').textContent = appState.participants.length;
+            document.getElementById('footerTotalWinners').textContent = appState.winners.length;
+
+            const tickerEl = document.getElementById('recentWinnerTicker');
+            if (appState.winners.length > 0) {
+                const latest = appState.winners[appState.winners.length - 1];
+                const codeStr = latest.code ? `[${latest.code}] ` : '';
+                tickerEl.innerHTML = `<strong class="text-[#F9E596]">${codeStr}${latest.name}</strong> — <span class="text-[#E8C97A]">${latest.prizeName} (${latest.prizeReward})</span>`;
+            } else {
+                tickerEl.textContent = "Chưa có khách mời nào được vinh danh.";
+            }
+        }
+
+        function startSpin() {
+            const currentPrize = appState.prizes.find(p => p.id === activePrizeId);
+            if (!currentPrize) {
+                showToast("Vui lòng thiết lập giải thưởng trong mục Quản Trị!", "error");
+                return;
+            }
+
+            const drawn = getPrizeDrawnCount(currentPrize.id);
+            if (drawn >= Number(currentPrize.quantity)) {
+                showToast("Hạng giải này đã trao đủ số lượng!", "warning");
+                return;
+            }
+
+            const eligible = getEligibleParticipants();
+            if (eligible.length === 0) {
+                showToast("Không còn khách mời hợp lệ để quay thưởng!", "error");
+                return;
+            }
+
+            ensureAudioContext();
+            turnState = 'SPINNING';
+            currentCandidate = null;
+            renderStage();
+
+            // Chọn ngẫu nhiên người trúng trước để chốt dần 6 ký tự mã nhân viên
+            const winnerIndex = Math.floor(Math.random() * eligible.length);
+            const selectedWinner = eligible[winnerIndex];
+            const targetCode6 = formatEmployeeCode6(selectedWinner.code, winnerIndex + 1);
+
+            const slotBoard = document.getElementById('slotBoard');
+            const nameDisplay = document.getElementById('slotNameDisplay');
+            const codeBadge = document.getElementById('slotCodeBadge');
+            const subInfo = document.getElementById('slotSubInfo');
+            const charBoxes = document.querySelectorAll('#codeSlotsContainer .code-char-box');
+
+            slotBoard.classList.remove('winner-highlight');
+            // Ẩn hoàn toàn tên nhân viên trong lúc quay
+            nameDisplay.classList.add('hidden');
+            nameDisplay.textContent = "";
+
+            codeBadge.textContent = "ĐANG QUAY MÃ NHÂN VIÊN...";
+            subInfo.innerHTML = `Đang tìm mã nhân viên may mắn cho <span class="text-[#F9E596] font-bold">${currentPrize.name}</span>...`;
+
+            // Đặt trạng thái đang quay cho cả 6 ô ký tự
+            charBoxes.forEach(box => {
+                box.classList.remove('code-char-locked');
+                box.classList.add('rolling-text');
+            });
+
+            const charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            const startTime = Date.now();
+            // Mốc thời gian dừng lần lượt từng ô ký tự (từ ô 1 đến ô 6)
+            const lockSchedule = [1400, 1950, 2500, 3050, 3600, 4200];
+            let lockedCount = 0;
+
+            function step() {
+                const elapsed = Date.now() - startTime;
+
+                for (let i = 0; i < 6; i++) {
+                    const box = charBoxes[i];
+                    if (!box) continue;
+
+                    if (elapsed >= lockSchedule[i]) {
+                        // Chốt ký tự thứ i
+                        if (lockedCount <= i) {
+                            lockedCount = i + 1;
+                            box.textContent = targetCode6[i];
+                            box.classList.remove('rolling-text');
+                            box.classList.add('code-char-locked');
+                            playCrystalTick(0.15); // Tiếng chuông chốt từng ký tự
+                        }
+                    } else {
+                        // Xáo ngẫu nhiên ký tự trên các ô chưa chốt
+                        box.textContent = charset[Math.floor(Math.random() * charset.length)];
+                    }
+                }
+
+                if (lockedCount < 6) {
+                    playCrystalTick(0.75);
+                    spinInterval = setTimeout(step, 55);
+                } else {
+                    // Cả 6 ký tự đã dừng -> Hiện tên nhân viên trúng giải bên dưới
+                    finishSpin(selectedWinner, targetCode6, currentPrize);
+                }
+            }
+
+            step();
+        }
+
+        function finishSpin(selectedWinner, targetCode6, currentPrize) {
+            currentCandidate = { ...selectedWinner, code: targetCode6 };
+
+            const slotBoard = document.getElementById('slotBoard');
+            const nameDisplay = document.getElementById('slotNameDisplay');
+            const codeBadge = document.getElementById('slotCodeBadge');
+            const subInfo = document.getElementById('slotSubInfo');
+
+            codeBadge.textContent = `MÃ NHÂN VIÊN TRÚNG GIẢI: ${targetCode6}`;
+
+            // Hiển thị tên nhân viên trúng giải ngay bên dưới 6 ô mã
+            nameDisplay.textContent = currentCandidate.name;
+            nameDisplay.classList.remove('hidden');
+
+            subInfo.innerHTML = `Chúc mừng chủ nhân mã <strong class="text-[#F9E596]">${targetCode6}</strong> đạt <strong class="text-[#F9E596]">${currentPrize.name}</strong>`;
+            slotBoard.classList.add('winner-highlight');
+
+            turnState = 'DECISION';
+            renderStage();
+            playRoyalFanfare();
+            triggerGoldenConfetti();
+        }
+
+        function confirmWinner() {
+            if (!currentCandidate || turnState !== 'DECISION') return;
+            const currentPrize = appState.prizes.find(p => p.id === activePrizeId);
+            if (!currentPrize) return;
+
+            appState.winners.push({
+                id: "win_" + Date.now(),
+                participantId: currentCandidate.id,
+                code: currentCandidate.code,
+                name: currentCandidate.name,
+                prizeId: currentPrize.id,
+                prizeName: currentPrize.name,
+                prizeReward: currentPrize.reward,
+                timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+            });
+
+            const pIndex = appState.participants.findIndex(p => p.id === currentCandidate.id);
+            if (pIndex !== -1 && !appState.settings.allowDuplicateWin) {
+                appState.participants[pIndex].status = 'won';
+            }
+
+            saveState();
+
+            const allCompleted = getSortedPrizes().every(p => getPrizeDrawnCount(p.id) >= Number(p.quantity));
+            const btnNextText = document.getElementById('btnNextTurnText');
+            btnNextText.textContent = allCompleted ? "XEM BẢNG VÀNG VINH DANH" : "TIẾP TỤC LƯỢT KẾ TIẾP";
+
+            turnState = 'NEXT_READY';
+            renderStage();
+            showToast(`Đã lưu danh sách vinh danh cho ${currentCandidate.name}!`, "success");
+        }
+
+        function discardWinner() {
+            if (!currentCandidate || turnState !== 'DECISION') return;
+
+            const removedName = currentCandidate.name;
+            const pIndex = appState.participants.findIndex(p => p.id === currentCandidate.id);
+            if (pIndex !== -1) {
+                appState.participants[pIndex].status = 'removed';
+            }
+
+            saveState();
+            currentCandidate = null;
+            turnState = 'IDLE';
+            resetSlotDisplayToReady();
+            renderStage();
+            showToast(`Đã xóa tên "${removedName}" khỏi danh sách quay. Mời quay lại!`, "warning");
+        }
+
+        function proceedNextTurn() {
+            if (turnState !== 'NEXT_READY') return;
+
+            const allCompleted = getSortedPrizes().every(p => getPrizeDrawnCount(p.id) >= Number(p.quantity));
+            currentCandidate = null;
+            turnState = 'IDLE';
+
+            if (allCompleted) {
+                resetSlotDisplayToReady();
+                renderStage();
+                openHonorModal();
+                triggerGoldenConfetti();
+                return;
+            }
+
+            const currentPrize = appState.prizes.find(p => p.id === activePrizeId);
+            if (currentPrize && getPrizeDrawnCount(currentPrize.id) >= Number(currentPrize.quantity)) {
+                activePrizeId = autoSelectInitialPrize();
+            }
+
+            resetSlotDisplayToReady();
+            renderStage();
+        }
+
+        function triggerGoldenConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 120,
+                    spread: 85,
+                    origin: { y: 0.6 },
+                    colors: ['#FFF3B0', '#F9E596', '#D4AF37', '#AA771C', '#FFFFFF']
+                });
+            }
+        }
+
+        // =========================================================================
+        // 6. BẢNG VINH DANH HOÀNG GIA & XUẤT FILE EXCEL
+        // =========================================================================
+        function getAnonymousAvatarSvg(tierLevel = 'normal', isMystery = false) {
+            const palettes = {
+                special: { bg1: '#4A2508', bg2: '#1A0B03', ring: '#FFF3B0', silhouette: '#F9E596', badge: '👑' },
+                first:   { bg1: '#3D1D0A', bg2: '#160904', ring: '#FDE68A', silhouette: '#F59E0B', badge: '🥇' },
+                second:  { bg1: '#2A183D', bg2: '#11081A', ring: '#E9D5FF', silhouette: '#C084FC', badge: '🥈' },
+                third:   { bg1: '#0F2B3D', bg2: '#06121A', ring: '#BAE6FD', silhouette: '#38BDF8', badge: '🥉' },
+                normal:  { bg1: '#261216', bg2: '#0E0608', ring: '#D4AF37', silhouette: '#E8C97A', badge: '✦' }
+            };
+            const p = palettes[tierLevel] || palettes.normal;
+            const opacity = isMystery ? '0.45' : '0.95';
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+                <defs>
+                    <radialGradient id="av_${tierLevel}_${isMystery ? 'm' : 'w'}" cx="50%" cy="35%" r="65%">
+                        <stop offset="0%" stop-color="${p.bg1}"/>
+                        <stop offset="100%" stop-color="${p.bg2}"/>
+                    </radialGradient>
+                </defs>
+                <circle cx="60" cy="60" r="58" fill="url(#av_${tierLevel}_${isMystery ? 'm' : 'w'})" stroke="${p.ring}" stroke-width="3"/>
+                <circle cx="60" cy="60" r="50" fill="none" stroke="${p.ring}" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
+                <!-- Silhouette nhân vật ẩn danh lịch lãm -->
+                <g fill="${p.silhouette}" opacity="${opacity}">
+                    <circle cx="60" cy="44" r="17"/>
+                    <path d="M27 104 C29 79 42 69 60 69 C78 69 91 79 93 104 Z"/>
+                </g>
+                ${isMystery ? `<text x="60" y="66" font-family="sans-serif" font-weight="900" font-size="30" fill="#FFF3B0" text-anchor="middle" opacity="0.9">?</text>` : ''}
+            </svg>`;
+            return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+        }
+
+        function openHonorModal() {
+            renderHonorList();
+            document.getElementById('honorModal').classList.remove('hidden');
+        }
+
+        function closeHonorModal() {
+            document.getElementById('honorModal').classList.add('hidden');
+        }
+
+        function renderHonorList() {
+            const container = document.getElementById('honorListContainer');
+            // Sắp xếp thứ hạng từ cao xuống thấp: Giải Đặc Biệt -> Giải Nhất -> Giải Nhì -> Giải Ba -> ...
+            const prizesHighToLow = [...appState.prizes].sort((a, b) => Number(b.order) - Number(a.order));
+
+            container.innerHTML = prizesHighToLow.map((prize, rankIdx) => {
+                const prizeWinners = appState.winners.filter(w => w.prizeId === prize.id);
+                const totalSlots = Math.max(Number(prize.quantity) || 1, prizeWinners.length);
+                const nameUpper = prize.name.toUpperCase();
+
+                // Xác định cấp bậc giao diện theo thứ hạng giải
+                let tierLevel = 'normal';
+                let containerStyle = 'bg-[#160B0D]/90 border-[#D4AF37]/35';
+                let gridCols = 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3';
+
+                if (rankIdx === 0 || nameUpper.includes('ĐẶC BIỆT')) {
+                    tierLevel = 'special';
+                    containerStyle = 'bg-gradient-to-b from-[#2E180B]/95 via-[#1C0C0E]/95 to-[#120709]/95 border-2 border-[#FFF3B0] shadow-[0_0_40px_rgba(212,175,55,0.28)]';
+                    gridCols = totalSlots === 1 ? 'grid-cols-1 max-w-xl mx-auto' : 'grid-cols-1 md:grid-cols-2';
+                } else if (rankIdx === 1 || nameUpper.includes('NHẤT')) {
+                    tierLevel = 'first';
+                    containerStyle = 'bg-gradient-to-b from-[#26130D]/95 to-[#14080A]/95 border-2 border-[#D4AF37]/80 shadow-[0_0_25px_rgba(212,175,55,0.18)]';
+                    gridCols = totalSlots <= 2 ? 'grid-cols-1 sm:grid-cols-2 max-w-3xl mx-auto' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3';
+                } else if (rankIdx === 2 || nameUpper.includes('NHÌ')) {
+                    tierLevel = 'second';
+                    containerStyle = 'bg-[#1A0D14]/95 border border-[#D4AF37]/60';
+                } else if (rankIdx === 3 || nameUpper.includes('BA')) {
+                    tierLevel = 'third';
+                    containerStyle = 'bg-[#170C10]/95 border border-[#D4AF37]/45';
+                }
+
+                // Tạo danh sách các thẻ theo đúng số lượng suất của hạng giải đó (đã quay hiện tên + mã + avt ẩn danh, chưa quay hiện khung chờ ẩn danh)
+                const slotCardsHtml = Array.from({ length: totalSlots }).map((_, idx) => {
+                    const winner = prizeWinners[idx];
+                    if (winner) {
+                        const avtUrl = getAnonymousAvatarSvg(tierLevel, false);
+                        const isSpecial = tierLevel === 'special';
+                        return `
+                            <div class="relative rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5 border transition-all ${isSpecial ? 'bg-gradient-to-r from-[#381E0D] via-[#241114] to-[#381E0D] border-[#FFF3B0] shadow-[0_0_25px_rgba(249,229,150,0.25)]' : 'bg-gradient-to-r from-[#241115] to-[#13080A] border-[#D4AF37]/55 shadow-lg'}">
+                                <!-- Avatar Ẩn Danh + Huy hiệu số thứ tự -->
+                                <div class="relative flex-shrink-0">
+                                    <img src="${avtUrl}" alt="Avatar Vinh Danh" class="${isSpecial ? 'w-16 h-16 sm:w-20 sm:h-20' : 'w-12 h-12 sm:w-14 sm:h-14'} rounded-full object-cover shadow-md">
+                                    <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-gradient-to-b from-[#FFF3B0] to-[#AA771C] text-[#140804] font-cinzel font-black text-[11px] flex items-center justify-center border border-[#140804] shadow">
+                                        #${idx + 1}
+                                    </span>
+                                </div>
+
+                                <!-- Thông tin Tên & Mã Nhân Viên -->
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-2 mb-0.5">
+                                        <span class="px-2 py-0.5 rounded bg-[#090506] border border-[#D4AF37]/60 font-mono text-xs font-extrabold text-[#F9E596] tracking-wider">
+                                            ${winner.code || 'NV0000'}
+                                        </span>
+                                        <span class="text-[10px] text-[#B8A98E]">${winner.timestamp}</span>
+                                    </div>
+                                    <div class="font-royal ${isSpecial ? 'text-xl sm:text-2xl text-[#FFF3B0]' : 'text-base sm:text-lg text-white'} font-black truncate">
+                                        ${winner.name}
+                                    </div>
+                                    <div class="text-[11px] text-[#D4AF37] font-semibold truncate mt-0.5">
+                                        ${prize.name} • ${prize.reward}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        // Suất chưa quay: hiển thị khung Avatar ẩn danh chờ chủ nhân
+                        const mysteryAvtUrl = getAnonymousAvatarSvg(tierLevel, true);
+                        return `
+                            <div class="rounded-2xl p-3.5 flex items-center gap-3.5 bg-[#0D0708]/75 border border-dashed border-[#D4AF37]/25 opacity-75">
+                                <div class="relative flex-shrink-0">
+                                    <img src="${mysteryAvtUrl}" alt="Chờ vinh danh" class="w-12 h-12 rounded-full object-cover">
+                                    <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#241309] text-[#D4AF37] font-cinzel font-bold text-[10px] flex items-center justify-center border border-[#D4AF37]/40">
+                                        ${idx + 1}
+                                    </span>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <span class="inline-block px-2 py-0.5 rounded bg-black/50 border border-[#D4AF37]/20 font-mono text-[11px] text-[#8C7D65] tracking-widest">
+                                        ??????
+                                    </span>
+                                    <div class="font-royal text-sm font-bold text-[#8C7D65] italic mt-0.5">
+                                        Đang chờ chủ nhân may mắn...
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }).join('');
+
+                return `
+                    <div class="${containerStyle} rounded-3xl p-4 sm:p-6 transition-all">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-[#D4AF37]/25">
+                            <div class="flex items-center gap-3.5">
+                                <img src="${prize.image}" class="w-14 h-12 sm:w-16 sm:h-14 rounded-xl object-contain bg-[#090707] p-1 border border-[#D4AF37]/60">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-[#D4AF37]/20 border border-[#D4AF37]/50 text-[#F9E596] font-cinzel text-[10px] font-bold uppercase tracking-widest">
+                                            Hạng #${rankIdx + 1}
+                                        </span>
+                                    </div>
+                                    <h3 class="font-royal text-xl sm:text-2xl font-black uppercase gold-foil-text mt-0.5">${prize.name}</h3>
+                                    <p class="text-xs sm:text-sm text-[#E8C97A] font-semibold">${prize.reward}</p>
+                                </div>
+                            </div>
+                            <span class="px-4 py-1.5 rounded-full bg-[#241309] border border-[#D4AF37]/50 text-[#F9E596] text-xs font-extrabold tracking-wider">
+                                Đã vinh danh: ${prizeWinners.length} / ${prize.quantity}
+                            </span>
+                        </div>
+
+                        <div class="grid ${gridCols} gap-3 sm:gap-4">
+                            ${slotCardsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function exportWinnersCSV() {
+            if (appState.winners.length === 0) {
+                showToast("Chưa có dữ liệu trúng thưởng để xuất file!", "warning");
+                return;
+            }
+
+            let csvContent = "\uFEFFSTT,Hạng Giải,Phần Thưởng,Mã Số,Họ và Tên,Thời Gian Quay\n";
+            appState.winners.forEach((w, index) => {
+                const row = [
+                    index + 1,
+                    `"${w.prizeName.replace(/"/g, '""')}"`,
+                    `"${w.prizeReward.replace(/"/g, '""')}"`,
+                    `"${(w.code || '').replace(/"/g, '""')}"`,
+                    `"${w.name.replace(/"/g, '""')}"`,
+                    `"${w.timestamp}"`
+                ];
+                csvContent += row.join(",") + "\n";
+            });
+
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `Bang_Vinh_Danh_Gala_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast("Đã xuất file Excel (CSV) Bảng Vàng Vinh Danh!", "success");
+        }
+
+        // =========================================================================
+        // 7. QUẢN TRỊ HỆ THỐNG (ROYAL ADMIN PANEL)
+        // =========================================================================
+        const ADMIN_PASSCODE = "shuhan12345";
+
+        function openAdminModal() {
+            if (turnState === 'SPINNING') return;
+            const loginModal = document.getElementById('adminLoginModal');
+            const passInput = document.getElementById('adminPasswordInput');
+            const errText = document.getElementById('adminLoginError');
+
+            passInput.value = '';
+            passInput.type = 'password';
+            document.getElementById('eyeIconShow').classList.remove('hidden');
+            document.getElementById('eyeIconHide').classList.add('hidden');
+            errText.classList.add('hidden');
+
+            loginModal.classList.remove('hidden');
+            setTimeout(() => passInput.focus(), 80);
+        }
+
+        function closeAdminLoginModal() {
+            document.getElementById('adminLoginModal').classList.add('hidden');
+        }
+
+        function toggleAdminPasswordVisibility() {
+            const passInput = document.getElementById('adminPasswordInput');
+            const isHidden = passInput.type === 'password';
+            passInput.type = isHidden ? 'text' : 'password';
+            document.getElementById('eyeIconShow').classList.toggle('hidden', isHidden);
+            document.getElementById('eyeIconHide').classList.toggle('hidden', !isHidden);
+        }
+
+        function submitAdminLogin(event) {
+            if (event) event.preventDefault();
+            const passInput = document.getElementById('adminPasswordInput');
+            const errText = document.getElementById('adminLoginError');
+
+            if (passInput.value === ADMIN_PASSCODE) {
+                closeAdminLoginModal();
+                openAuthenticatedAdminModal();
+            } else {
+                errText.classList.remove('hidden');
+                passInput.value = '';
+                passInput.focus();
+            }
+        }
+
+        function openAuthenticatedAdminModal() {
+            document.getElementById('settingEventTitle').value = appState.settings.eventTitle;
+            document.getElementById('settingEventSubtitle').value = appState.settings.eventSubtitle;
+            document.getElementById('settingBrandTitle').value = appState.settings.brandTitle || "ROYAL GALA NIGHT";
+            document.getElementById('settingBrandSubtitle').value = appState.settings.brandSubtitle || "Đêm Tiệc Tri Ân & Vinh Danh";
+            document.getElementById('settingAllowDuplicateWin').checked = !!appState.settings.allowDuplicateWin;
+
+            updateAdminLogoPreview();
+
+            // Render thumbnail cho các mẫu nền hào hùng
+            ['unity_sunrise', 'torch_brotherhood', 'royal_velvet'].forEach(key => {
+                const thumbEl = document.getElementById(`thumb-${key}`);
+                if (thumbEl) thumbEl.src = createHeroicBackgroundSvg(key);
+            });
+            updateBackgroundPresetUI();
+
+            renderAdminParticipants();
+            renderAdminPrizes();
+            document.getElementById('adminModal').classList.remove('hidden');
+        }
+
+        function updateAdminLogoPreview() {
+            const previewImg = document.getElementById('adminLogoPreviewImg');
+            const fallbackIcon = document.getElementById('adminLogoPreviewFallback');
+            const removeBtn = document.getElementById('btnRemoveCompanyLogo');
+            if (!previewImg || !fallbackIcon) return;
+
+            if (appState.settings.companyLogo) {
+                previewImg.src = appState.settings.companyLogo;
+                previewImg.classList.remove('hidden');
+                fallbackIcon.classList.add('hidden');
+                if (removeBtn) removeBtn.classList.remove('hidden');
+            } else {
+                previewImg.src = "";
+                previewImg.classList.add('hidden');
+                fallbackIcon.classList.remove('hidden');
+                if (removeBtn) removeBtn.classList.add('hidden');
+            }
+        }
+
+        function handleCompanyLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 320;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    appState.settings.companyLogo = canvas.toDataURL('image/png');
+                    saveState();
+                    updateAdminLogoPreview();
+                    renderStage();
+                    showToast("Đã cập nhật Logo Công Ty lên sân khấu!", "success");
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeCompanyLogo() {
+            appState.settings.companyLogo = "";
+            saveState();
+            updateAdminLogoPreview();
+            renderStage();
+            showToast("Đã gỡ Logo Công Ty, khôi phục biểu tượng mặc định.", "info");
+        }
+
+        function quickEditHeaderText(fieldKey, promptLabel) {
+            if (turnState === 'SPINNING') return;
+            openAdminModal();
+            setTimeout(() => {
+                if (!document.getElementById('adminModal').classList.contains('hidden')) {
+                    switchAdminTab('settings');
+                }
+            }, 100);
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminModal').classList.add('hidden');
+            renderStage();
+        }
+
+        function switchAdminTab(tabName) {
+            ['participants', 'prizes', 'settings'].forEach(tab => {
+                const panel = document.getElementById(`adminTab-${tab}`);
+                const btn = document.getElementById(`tabBtn-${tab}`);
+                if (panel) panel.classList.toggle('hidden', tab !== tabName);
+                if (btn) {
+                    if (tab === tabName) {
+                        btn.classList.add('border-[#D4AF37]', 'text-[#F9E596]');
+                        btn.classList.remove('border-transparent', 'text-[#A3957E]');
+                    } else {
+                        btn.classList.remove('border-[#D4AF37]', 'text-[#F9E596]');
+                        btn.classList.add('border-transparent', 'text-[#A3957E]');
+                    }
+                }
+            });
+        }
+
+        function renderAdminParticipants() {
+            const tbody = document.getElementById('adminParticipantTableBody');
+            const countEl = document.getElementById('adminParticipantCount');
+            const searchEl = document.getElementById('searchParticipantInput');
+            if (!tbody) return;
+
+            const keyword = (searchEl ? searchEl.value : '').trim().toLowerCase();
+            const filtered = appState.participants.filter(p =>
+                p.name.toLowerCase().includes(keyword) || (p.code && p.code.toLowerCase().includes(keyword))
+            );
+
+            if (countEl) countEl.textContent = appState.participants.length;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-[#A3957E]">Không tìm thấy khách mời phù hợp</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((p, idx) => {
+                let statusBadge = `<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/50 text-[11px]">Hợp lệ</span>`;
+                if (p.status === 'won') {
+                    statusBadge = `<span class="px-2 py-0.5 rounded bg-amber-950 text-[#F9E596] border border-[#D4AF37]/50 text-[11px]">Đã trúng giải</span>`;
+                } else if (p.status === 'removed') {
+                    statusBadge = `<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700/50 text-[11px]">Đã loại lượt</span>`;
+                }
+
+                return `
+                    <tr class="hover:bg-white/5 transition">
+                        <td class="p-2.5 text-[#A3957E]">${idx + 1}</td>
+                        <td class="p-2.5 font-mono text-xs text-[#D4AF37]">${p.code || '—'}</td>
+                        <td class="p-2.5 font-semibold text-white">${p.name}</td>
+                        <td class="p-2.5">${statusBadge}</td>
+                        <td class="p-2.5 text-right">
+                            <button onclick="deleteParticipant('${p.id}')" class="text-rose-400 hover:text-rose-300 text-xs font-bold px-2 py-1 rounded hover:bg-rose-950/60 cursor-pointer">
+                                Xóa
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function addBulkParticipants(replaceAll = false) {
+            const textarea = document.getElementById('bulkParticipantsInput');
+            if (!textarea) return;
+            const lines = textarea.value.split('\n').map(l => l.trim()).filter(Boolean);
+            if (lines.length === 0) {
+                showToast("Vui lòng nhập ít nhất 1 dòng tên khách mời!", "warning");
+                return;
+            }
+
+            const newItems = lines.map((line, idx) => parseParticipantLine(line, idx));
+            if (replaceAll) {
+                appState.participants = newItems;
+            } else {
+                appState.participants = [...appState.participants, ...newItems];
+            }
+
+            textarea.value = '';
+            saveState();
+            renderAdminParticipants();
+            renderStage();
+            showToast(`Đã cập nhật ${newItems.length} khách mời vào danh sách!`, "success");
+        }
+
+        function deleteParticipant(id) {
+            appState.participants = appState.participants.filter(p => p.id !== id);
+            saveState();
+            renderAdminParticipants();
+            renderStage();
+        }
+
+        function resetAllParticipantStatuses() {
+            appState.participants.forEach(p => {
+                if (p.status === 'removed') p.status = 'eligible';
+            });
+            saveState();
+            renderAdminParticipants();
+            renderStage();
+            showToast("Đã khôi phục lượt cho các khách mời bị hủy lượt!", "success");
+        }
+
+        function renderAdminPrizes() {
+            const container = document.getElementById('adminPrizesList');
+            if (!container) return;
+
+            const sorted = getSortedPrizes();
+            container.innerHTML = sorted.map(prize => `
+                <div class="bg-[#190E10] border border-[#D4AF37]/30 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-cinzel font-bold text-[#D4AF37]">THỨ TỰ QUAY #${prize.order}</span>
+                        <button onclick="deletePrizeItem('${prize.id}')" class="text-xs text-rose-400 hover:text-rose-300 font-bold cursor-pointer">
+                            Xóa giải
+                        </button>
+                    </div>
+                    <div class="flex gap-3 items-center">
+                        <div class="w-24 h-20 rounded-xl bg-[#090707] border border-[#D4AF37]/40 p-1.5 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                            <img src="${prize.image}" class="w-full h-full object-contain">
+                        </div>
+                        <div class="flex-1 space-y-2">
+                            <input type="text" value="${prize.name.replace(/"/g, '&quot;')}" onchange="updatePrizeField('${prize.id}', 'name', this.value)" placeholder="Tên hạng giải" class="w-full px-3 py-1.5 rounded-lg bg-[#0B0708] border border-[#D4AF37]/30 text-sm font-bold text-[#F9E596]">
+                            <input type="text" value="${prize.reward.replace(/"/g, '&quot;')}" onchange="updatePrizeField('${prize.id}', 'reward', this.value)" placeholder="Phần thưởng" class="w-full px-3 py-1.5 rounded-lg bg-[#0B0708] border border-[#D4AF37]/30 text-xs text-white">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pt-1">
+                        <div>
+                            <label class="block text-[10px] text-[#A3957E] mb-0.5">Số lượng giải</label>
+                            <input type="number" min="1" value="${prize.quantity}" onchange="updatePrizeField('${prize.id}', 'quantity', Math.max(1, parseInt(this.value) || 1))" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0B0708] border border-[#D4AF37]/30 text-xs text-white font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-[#A3957E] mb-0.5">Thứ tự quay</label>
+                            <input type="number" min="1" value="${prize.order}" onchange="updatePrizeField('${prize.id}', 'order', parseInt(this.value) || 1)" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0B0708] border border-[#D4AF37]/30 text-xs text-white font-bold">
+                        </div>
+                        <div class="flex items-end">
+                            <label class="btn-royal-outline w-full py-1.5 px-2 rounded-lg text-[11px] font-bold text-center cursor-pointer truncate">
+                                Đổi ảnh giải
+                                <input type="file" accept="image/*" onchange="handlePrizeImageUpload(event, '${prize.id}')" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updatePrizeField(prizeId, field, value) {
+            const prize = appState.prizes.find(p => p.id === prizeId);
+            if (!prize) return;
+            prize[field] = value;
+            saveState();
+            renderAdminPrizes();
+            renderStage();
+        }
+
+        function handlePrizeImageUpload(event, prizeId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 600;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    updatePrizeField(prizeId, 'image', canvas.toDataURL('image/png'));
+                    showToast("Đã cập nhật ảnh giải thưởng!", "success");
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateBackgroundPresetUI() {
+            const currentPreset = appState.settings.bgPreset || 'unity_sunrise';
+            ['unity_sunrise', 'torch_brotherhood', 'royal_velvet'].forEach(key => {
+                const card = document.getElementById(`bgPreset-${key}`);
+                if (!card) return;
+                if (currentPreset === key) {
+                    card.classList.add('border-[#D4AF37]', 'shadow-[0_0_15px_rgba(212,175,55,0.35)]');
+                    card.classList.remove('border-[#D4AF37]/25');
+                } else {
+                    card.classList.remove('border-[#D4AF37]', 'shadow-[0_0_15px_rgba(212,175,55,0.35)]');
+                    card.classList.add('border-[#D4AF37]/25');
+                }
+            });
+
+            const statusEl = document.getElementById('customBgStatus');
+            if (statusEl) {
+                if (currentPreset === 'custom' && appState.settings.customBgImage) {
+                    statusEl.textContent = "✦ Đang sử dụng ảnh nền tùy chỉnh của sự kiện";
+                    statusEl.className = "text-xs text-[#F9E596] font-semibold";
+                } else {
+                    statusEl.textContent = "Đang sử dụng mẫu nền nghệ thuật mặc định";
+                    statusEl.className = "text-xs text-[#B8A98E]";
+                }
+            }
+        }
+
+        function selectPresetBackground(presetKey) {
+            appState.settings.bgPreset = presetKey;
+            saveState();
+            applyStageBackground();
+            updateBackgroundPresetUI();
+            showToast("Đã cập nhật hình nền sân khấu!", "success");
+        }
+
+        function handleCustomBackgroundUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 1600;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    appState.settings.customBgImage = canvas.toDataURL('image/jpeg', 0.82);
+                    appState.settings.bgPreset = 'custom';
+                    saveState();
+                    applyStageBackground();
+                    updateBackgroundPresetUI();
+                    showToast("Đã tải lên và áp dụng ảnh nền sự kiện!", "success");
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function addNewPrizeItem() {
+            const maxOrder = appState.prizes.reduce((max, p) => Math.max(max, Number(p.order)), 0);
+            appState.prizes.push({
+                id: "prize_" + Date.now(),
+                name: "GIẢI KHUYẾN KHÍCH",
+                reward: "1.000.000 VNĐ",
+                quantity: 1,
+                order: maxOrder + 1,
+                image: createLuxuryPrizeSvg('third')
+            });
+            saveState();
+            renderAdminPrizes();
+            renderStage();
+            showToast("Đã thêm hạng giải mới!", "success");
+        }
+
+        function deletePrizeItem(prizeId) {
+            if (appState.prizes.length <= 1) {
+                showToast("Phải giữ lại ít nhất 1 hạng giải!", "warning");
+                return;
+            }
+            appState.prizes = appState.prizes.filter(p => p.id !== prizeId);
+            if (activePrizeId === prizeId) {
+                activePrizeId = autoSelectInitialPrize();
+            }
+            saveState();
+            renderAdminPrizes();
+            renderStage();
+        }
+
+        function saveGeneralSettings() {
+            appState.settings.brandTitle = document.getElementById('settingBrandTitle').value.trim() || "ROYAL GALA NIGHT";
+            appState.settings.brandSubtitle = document.getElementById('settingBrandSubtitle').value.trim();
+            appState.settings.eventTitle = document.getElementById('settingEventTitle').value.trim() || "GALA DINNER & ROYAL LUCKY DRAW";
+            appState.settings.eventSubtitle = document.getElementById('settingEventSubtitle').value.trim();
+            appState.settings.allowDuplicateWin = document.getElementById('settingAllowDuplicateWin').checked;
+            saveState();
+            renderStage();
+            showToast("Đã lưu thiết lập chữ & thương hiệu Gala!", "success");
+        }
+
+        function resetDrawHistoryOnly() {
+            showConfirmDialog(
+                "Xóa lịch sử trúng thưởng?",
+                "Toàn bộ danh sách vinh danh sẽ được xóa và khôi phục trạng thái chưa quay cho tất cả khách mời. Cơ cấu giải và danh sách tên vẫn giữ nguyên.",
+                () => {
+                    appState.winners = [];
+                    appState.participants.forEach(p => p.status = 'eligible');
+                    turnState = 'IDLE';
+                    currentCandidate = null;
+                    activePrizeId = autoSelectInitialPrize();
+                    saveState();
+                    resetSlotDisplayToReady();
+                    renderAdminParticipants();
+                    renderStage();
+                    showToast("Đã làm mới lịch sử quay thưởng về ban đầu!", "success");
+                }
+            );
+        }
+
+        function factoryResetAll() {
+            showConfirmDialog(
+                "Khôi phục mặc định ban đầu?",
+                "Hành động này sẽ đưa toàn bộ cơ cấu giải thưởng và danh sách khách mời về dữ liệu mẫu ban đầu.",
+                () => {
+                    appState = getDefaultState();
+                    turnState = 'IDLE';
+                    currentCandidate = null;
+                    activePrizeId = autoSelectInitialPrize();
+                    saveState();
+                    resetSlotDisplayToReady();
+                    openAuthenticatedAdminModal();
+                    renderStage();
+                    showToast("Đã khôi phục dữ liệu mặc định!", "success");
+                }
+            );
+        }
+
+        function exportBackupJSON() {
+            const dataStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([dataStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `Backup_Gala_LuckyDraw_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast("Đã tải file sao lưu dữ liệu (.json) về máy!", "success");
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && Array.isArray(imported.prizes) && Array.isArray(imported.participants)) {
+                        appState = imported;
+                        turnState = 'IDLE';
+                        currentCandidate = null;
+                        activePrizeId = autoSelectInitialPrize();
+                        saveState();
+                        resetSlotDisplayToReady();
+                        openAuthenticatedAdminModal();
+                        renderStage();
+                        showToast("Đã khôi phục dữ liệu từ file dự phòng thành công!", "success");
+                    } else {
+                        showToast("File sao lưu không đúng định dạng!", "error");
+                    }
+                } catch (err) {
+                    showToast("Lỗi đọc file sao lưu JSON!", "error");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // =========================================================================
+        // 8. TOAST & DIALOG XÁC NHẬN
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-[#18291B] border-[#D4AF37] text-[#F9E596]',
+                warning: 'bg-[#2B1B0E] border-amber-400 text-amber-200',
+                error: 'bg-[#2B0E14] border-rose-500 text-rose-200',
+                info: 'bg-[#1D1114] border-[#D4AF37]/70 text-[#F5EFE0]'
+            };
+            toast.className = `px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function showConfirmDialog(title, message, onConfirm) {
+            const modal = document.getElementById('confirmModal');
+            document.getElementById('confirmModalTitle').textContent = title;
+            document.getElementById('confirmModalMessage').textContent = message;
+            modal.classList.remove('hidden');
+
+            const btnOk = document.getElementById('confirmModalOk');
+            const btnCancel = document.getElementById('confirmModalCancel');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                btnOk.onclick = null;
+                btnCancel.onclick = null;
+            };
+
+            btnCancel.onclick = cleanup;
+            btnOk.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+        }
+
+        // Gắn các hàm điều khiển vào window để HTML inline onclick hoạt động với type="module"
+        Object.assign(window, {
+            toggleSound,
+            toggleFullscreen,
+            openHonorModal,
+            closeHonorModal,
+            exportWinnersCSV,
+            openAdminModal,
+            closeAdminLoginModal,
+            toggleAdminPasswordVisibility,
+            submitAdminLogin,
+            closeAdminModal,
+            switchAdminTab,
+            renderAdminParticipants,
+            addBulkParticipants,
+            deleteParticipant,
+            resetAllParticipantStatuses,
+            addNewPrizeItem,
+            deletePrizeItem,
+            updatePrizeField,
+            handlePrizeImageUpload,
+            handleCompanyLogoUpload,
+            removeCompanyLogo,
+            quickEditHeaderText,
+            selectPresetBackground,
+            handleCustomBackgroundUpload,
+            saveGeneralSettings,
+            resetDrawHistoryOnly,
+            factoryResetAll,
+            exportBackupJSON,
+            importBackupJSON,
+            selectPrize,
+            startSpin,
+            confirmWinner,
+            discardWinner,
+            proceedNextTurn
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initGoldenDustCanvas();
+            initCloudSync();
+        });
+
+        function initGoldenDustCanvas() {
+            const canvas = document.getElementById('goldenDustCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            for (let i = 0; i < 55; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 2.2 + 0.6,
+                    vy: -(Math.random() * 0.45 + 0.15),
+                    vx: (Math.random() - 0.5) * 0.3,
+                    alpha: Math.random() * 0.65 + 0.2
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (const p of particles) {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.y < -10) {
+                        p.y = canvas.height + 10;
+                        p.x = Math.random() * canvas.width;
+                    }
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(249, 229, 150, ${p.alpha})`;
+                    ctx.fill();
+                }
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+    </script>
+</body>
+</html>
